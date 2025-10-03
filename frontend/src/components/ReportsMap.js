@@ -184,16 +184,11 @@ const ReportsMap = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="bg-slate-800 rounded-lg p-8 text-center border border-white/10 map-container">
-                  <MapPin className="h-16 w-16 text-white/50 mx-auto mb-4" />
-                  <h3 className="text-white text-lg font-semibold mb-2">Map Integration Coming Soon</h3>
-                  <p className="text-white/70 text-sm mb-4">
-                    Interactive map with pinpoint locations will be available in the next update.
-                  </p>
-                  <p className="text-white/60 text-xs">
-                    For now, view detailed location information in the reports list.
-                  </p>
-                </div>
+                <InteractiveMap 
+                  reports={filteredReports}
+                  selectedReport={selectedReport}
+                  onReportSelect={setSelectedReport}
+                />
               </CardContent>
             </Card>
           </div>
