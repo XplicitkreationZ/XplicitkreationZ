@@ -102,6 +102,23 @@ class ReportStats(BaseModel):
     most_common_activity: str
     recent_reports: List[ICEReport]
 
+# Geocoding service
+geolocator = Nominatim(user_agent="ice-enforcement-tracker")
+
+async def geocode_address(address: str) -> tuple:
+    """Convert address to latitude and longitude"""
+    try:
+        # Run geocoding in thread pool to avoid blocking
+        loop = asyncio.get_event_loop()
+        location = await loop.run_in_executor(None, geolocator.geocode, address)
+        
+        if location:
+            return location.latitude, location.longitude
+        return None, None
+    except Exception as e:
+        logging.warning(f"Geocoding failed for address '{address}': {e}")
+        return None, None
+
 # Helper functions
 def prepare_for_mongo(data):
     """Convert datetime objects to ISO strings for MongoDB storage"""
