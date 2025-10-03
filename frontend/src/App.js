@@ -214,6 +214,7 @@ function App() {
           <Route path="/alerts" element={<AlertsDashboard />} />
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </div>
   );
 }
