@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, File, UploadFile
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,9 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
+from enum import Enum
 
 
 ROOT_DIR = Path(__file__).parent
@@ -20,37 +21,217 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(title="ICE Enforcement Tracker API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 
+# Enums for report types
+class ActivityType(str, Enum):
+    patrol = "patrol"
+    arrest = "arrest"
+    raid = "raid"
+    checkpoint = "checkpoint"
+    detention = "detention"
+    surveillance = "surveillance"
+    other = "other"
+
+class VehicleType(str, Enum):
+    marked_suv = "marked_suv"
+    unmarked_sedan = "unmarked_sedan"
+    van = "van"
+    bus = "bus"
+    motorcycle = "motorcycle"
+    other = "other"
+
 # Define Models
-class StatusCheck(BaseModel):
+class ICEReport(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    # Location information
+    location_address: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    
+    # Incident details
+    incident_date: str  # Date of the incident
+    incident_time: str  # Time of the incident
+    activity_type: ActivityType
+    
+    # Agent information
+    num_agents: int
+    agent_description: Optional[str] = None
+    
+    # Vehicle information
+    vehicle_present: bool = False
+    vehicle_type: Optional[VehicleType] = None
+    vehicle_description: Optional[str] = None
+    license_plate: Optional[str] = None
+    
+    # Additional details
+    additional_notes: Optional[str] = None
+    is_ongoing: bool = False
+    
+    # Safety flag for urgent situations
+    is_urgent: bool = False
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ICEReportCreate(BaseModel):
+    location_address: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    incident_date: str
+    incident_time: str
+    activity_type: ActivityType
+    num_agents: int
+    agent_description: Optional[str] = None
+    vehicle_present: bool = False
+    vehicle_type: Optional[VehicleType] = None
+    vehicle_description: Optional[str] = None
+    license_plate: Optional[str] = None
+    additional_notes: Optional[str] = None
+    is_ongoing: bool = False
+    is_urgent: bool = False
 
-# Add your routes to the router instead of directly to app
+class ReportStats(BaseModel):
+    total_reports: int
+    reports_today: int
+    most_common_activity: str
+    recent_reports: List[ICEReport]
+
+# Helper functions
+def prepare_for_mongo(data):
+    """Convert datetime objects to ISO strings for MongoDB storage"""
+    if isinstance(data.get('timestamp'), datetime):
+        data['timestamp'] = data['timestamp'].isoformat()
+    return data
+
+def parse_from_mongo(item):
+    """Parse datetime strings back from MongoDB"""
+    if isinstance(item.get('timestamp'), str):
+        item['timestamp'] = datetime.fromisoformat(item['timestamp'].replace('Z', '+00:00'))
+    return item
+
+# API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "ICE Enforcement Tracker API - Protecting Communities"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+@api_router.post("/reports", response_model=ICEReport)
+async def create_report(report: ICEReportCreate):
+    """Submit an anonymous ICE enforcement report"""
+    try:
+        report_dict = report.dict()
+        report_obj = ICEReport(**report_dict)
+        
+        # Prepare for MongoDB storage
+        mongo_data = prepare_for_mongo(report_obj.dict())
+        
+        result = await db.ice_reports.insert_one(mongo_data)
+        
+        if result.inserted_id:
+            return report_obj
+        else:
+            raise HTTPException(status_code=500, detail="Failed to create report")
+            
+    except Exception as e:
+        logging.error(f"Error creating report: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create report")
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+@api_router.get("/reports", response_model=List[ICEReport])
+async def get_reports(limit: int = 100, skip: int = 0):
+    """Get all ICE enforcement reports"""
+    try:
+        reports = await db.ice_reports.find().skip(skip).limit(limit).sort("timestamp", -1).to_list(limit)
+        
+        parsed_reports = []
+        for report in reports:
+            parsed_report = parse_from_mongo(report)
+            parsed_reports.append(ICEReport(**parsed_report))
+            
+        return parsed_reports
+        
+    except Exception as e:
+        logging.error(f"Error fetching reports: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch reports")
+
+@api_router.get("/reports/urgent", response_model=List[ICEReport])
+async def get_urgent_reports():
+    """Get urgent/ongoing ICE enforcement reports"""
+    try:
+        reports = await db.ice_reports.find({
+            "$or": [
+                {"is_urgent": True},
+                {"is_ongoing": True}
+            ]
+        }).sort("timestamp", -1).to_list(50)
+        
+        parsed_reports = []
+        for report in reports:
+            parsed_report = parse_from_mongo(report)
+            parsed_reports.append(ICEReport(**parsed_report))
+            
+        return parsed_reports
+        
+    except Exception as e:
+        logging.error(f"Error fetching urgent reports: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch urgent reports")
+
+@api_router.get("/reports/stats", response_model=ReportStats)
+async def get_report_stats():
+    """Get statistics about ICE enforcement reports"""
+    try:
+        # Total reports
+        total_reports = await db.ice_reports.count_documents({})
+        
+        # Reports today
+        today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+        reports_today = await db.ice_reports.count_documents({
+            "timestamp": {"$gte": today_start.isoformat()}
+        })
+        
+        # Most common activity type
+        pipeline = [
+            {"$group": {"_id": "$activity_type", "count": {"$sum": 1}}},
+            {"$sort": {"count": -1}},
+            {"$limit": 1}
+        ]
+        most_common = await db.ice_reports.aggregate(pipeline).to_list(1)
+        most_common_activity = most_common[0]["_id"] if most_common else "N/A"
+        
+        # Recent reports
+        recent_reports_data = await db.ice_reports.find().sort("timestamp", -1).limit(5).to_list(5)
+        recent_reports = []
+        for report in recent_reports_data:
+            parsed_report = parse_from_mongo(report)
+            recent_reports.append(ICEReport(**parsed_report))
+        
+        return ReportStats(
+            total_reports=total_reports,
+            reports_today=reports_today,
+            most_common_activity=most_common_activity,
+            recent_reports=recent_reports
+        )
+        
+    except Exception as e:
+        logging.error(f"Error fetching stats: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch statistics")
+
+@api_router.delete("/reports/{report_id}")
+async def delete_report(report_id: str):
+    """Delete a report (for moderation purposes)"""
+    try:
+        result = await db.ice_reports.delete_one({"id": report_id})
+        
+        if result.deleted_count == 1:
+            return {"message": "Report deleted successfully"}
+        else:
+            raise HTTPException(status_code=404, detail="Report not found")
+            
+    except Exception as e:
+        logging.error(f"Error deleting report: {e}")
+        raise HTTPException(status_code=500, detail="Failed to delete report")
 
 # Include the router in the main app
 app.include_router(api_router)
