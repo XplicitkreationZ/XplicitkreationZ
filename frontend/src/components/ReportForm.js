@@ -1,0 +1,411 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { Button } from './ui/button';
+import { Card, CardHeader, CardContent, CardTitle } from './ui/card';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Textarea } from './ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Checkbox } from './ui/checkbox';
+import { ArrowLeft, MapPin, Clock, Users, Car, AlertTriangle, Shield } from 'lucide-react';
+import { useToast } from './ui/use-toast';
+import { Link } from 'react-router-dom';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const ReportForm = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    location_address: '',
+    latitude: null,
+    longitude: null,
+    incident_date: '',
+    incident_time: '',
+    activity_type: '',
+    num_agents: 1,
+    agent_description: '',
+    vehicle_present: false,
+    vehicle_type: '',
+    vehicle_description: '',
+    license_plate: '',
+    additional_notes: '',
+    is_ongoing: false,
+    is_urgent: false
+  });
+
+  const activityTypes = [
+    { value: 'patrol', label: 'Patrol Activity' },
+    { value: 'arrest', label: 'Arrest/Detention' },
+    { value: 'raid', label: 'Raid/Search' },
+    { value: 'checkpoint', label: 'Checkpoint' },
+    { value: 'detention', label: 'Detention Center Activity' },
+    { value: 'surveillance', label: 'Surveillance' },
+    { value: 'other', label: 'Other Activity' }
+  ];
+
+  const vehicleTypes = [
+    { value: 'marked_suv', label: 'Marked SUV' },
+    { value: 'unmarked_sedan', label: 'Unmarked Sedan' },
+    { value: 'van', label: 'Van' },
+    { value: 'bus', label: 'Bus' },
+    { value: 'motorcycle', label: 'Motorcycle' },
+    { value: 'other', label: 'Other Vehicle' }
+  ];
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const getCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setFormData(prev => ({
+            ...prev,
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          }));
+          toast({
+            title: 'Location captured',
+            description: 'Current location has been added to your report.',
+          });
+        },
+        (error) => {
+          toast({
+            title: 'Location error',
+            description: 'Unable to get current location. Please enter address manually.',
+            variant: 'destructive',
+          });
+        }
+      );
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.location_address || !formData.incident_date || !formData.incident_time || !formData.activity_type) {
+      toast({
+        title: 'Missing information',
+        description: 'Please fill in all required fields.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await axios.post(`${API}/reports`, formData);
+      
+      toast({
+        title: 'Report submitted successfully',
+        description: 'Your anonymous report has been recorded. Thank you for helping keep the community safe.',
+      });
+      
+      // Navigate to map or home after successful submission
+      navigate('/map');
+      
+    } catch (error) {
+      console.error('Error submitting report:', error);
+      toast({
+        title: 'Submission failed',
+        description: 'There was an error submitting your report. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+      {/* Header */}
+      <header className="bg-black/20 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center space-x-3">
+              <Shield className="h-8 w-8 text-blue-400" />
+              <h1 className="text-2xl font-bold text-white">Shield Patrol</h1>
+            </Link>
+            <Link to="/">
+              <Button variant="outline" className="border-white/30 text-white hover:bg-white/10">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-4xl mx-auto px-6 py-12">
+        <div className="text-center mb-8">
+          <h2 className="text-4xl font-bold text-white mb-4">Submit Anonymous Report</h2>
+          <p className="text-xl text-white/80 max-w-2xl mx-auto">
+            Help protect your community by reporting ICE enforcement activities. All information is completely anonymous.
+          </p>
+        </div>
+
+        <Card className="bg-white/10 backdrop-blur-md border-white/20">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center">
+              <AlertTriangle className="mr-2 h-5 w-5 text-red-400" />
+              Report Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Location Section */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2 mb-4">
+                  <MapPin className="h-5 w-5 text-blue-400" />
+                  <h3 className="text-lg font-semibold text-white">Location Information</h3>
+                </div>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <Label htmlFor="location" className="text-white">Address or Location Description *</Label>
+                    <div className="flex space-x-2 mt-1">
+                      <Input
+                        id="location"
+                        type="text"
+                        value={formData.location_address}
+                        onChange={(e) => handleInputChange('location_address', e.target.value)}
+                        placeholder="e.g., 123 Main St, Downtown, Near City Hall"
+                        className="bg-white/10 border-white/30 text-white placeholder-white/50"
+                        data-testid="location-input"
+                      />
+                      <Button
+                        type="button"
+                        onClick={getCurrentLocation}
+                        variant="outline"
+                        className="border-white/30 text-white hover:bg-white/10 whitespace-nowrap"
+                        data-testid="get-location-btn"
+                      >
+                        Use Current
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Time Section */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2 mb-4">
+                  <Clock className="h-5 w-5 text-blue-400" />
+                  <h3 className="text-lg font-semibold text-white">When Did This Occur?</h3>
+                </div>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="date" className="text-white">Date *</Label>
+                    <Input
+                      id="date"
+                      type="date"
+                      value={formData.incident_date}
+                      onChange={(e) => handleInputChange('incident_date', e.target.value)}
+                      className="bg-white/10 border-white/30 text-white"
+                      data-testid="incident-date"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="time" className="text-white">Time *</Label>
+                    <Input
+                      id="time"
+                      type="time"
+                      value={formData.incident_time}
+                      onChange={(e) => handleInputChange('incident_time', e.target.value)}
+                      className="bg-white/10 border-white/30 text-white"
+                      data-testid="incident-time"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Activity Section */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2 mb-4">
+                  <AlertTriangle className="h-5 w-5 text-blue-400" />
+                  <h3 className="text-lg font-semibold text-white">Activity Information</h3>
+                </div>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="activity" className="text-white">Type of Activity *</Label>
+                    <Select value={formData.activity_type} onValueChange={(value) => handleInputChange('activity_type', value)}>
+                      <SelectTrigger className="bg-white/10 border-white/30 text-white" data-testid="activity-select">
+                        <SelectValue placeholder="Select activity type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {activityTypes.map((type) => (
+                          <SelectItem key={type.value} value={type.value}>
+                            {type.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="agents" className="text-white">Number of Agents</Label>
+                    <Input
+                      id="agents"
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={formData.num_agents}
+                      onChange={(e) => handleInputChange('num_agents', parseInt(e.target.value) || 1)}
+                      className="bg-white/10 border-white/30 text-white"
+                      data-testid="num-agents"
+                    />
+                  </div>
+                </div>
+                
+                <div>
+                  <Label htmlFor="agent-desc" className="text-white">Agent Description (Optional)</Label>
+                  <Textarea
+                    id="agent-desc"
+                    value={formData.agent_description}
+                    onChange={(e) => handleInputChange('agent_description', e.target.value)}
+                    placeholder="Describe clothing, badges, equipment, behavior..."
+                    className="bg-white/10 border-white/30 text-white placeholder-white/50"
+                    rows={3}
+                    data-testid="agent-description"
+                  />
+                </div>
+              </div>
+
+              {/* Vehicle Section */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2 mb-4">
+                  <Car className="h-5 w-5 text-blue-400" />
+                  <h3 className="text-lg font-semibold text-white">Vehicle Information</h3>
+                </div>
+                
+                <div className="flex items-center space-x-2 mb-4">
+                  <Checkbox
+                    id="vehicle-present"
+                    checked={formData.vehicle_present}
+                    onCheckedChange={(checked) => handleInputChange('vehicle_present', checked)}
+                    data-testid="vehicle-present-checkbox"
+                  />
+                  <Label htmlFor="vehicle-present" className="text-white">Vehicles were present</Label>
+                </div>
+                
+                {formData.vehicle_present && (
+                  <div className="space-y-4 pl-6">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="vehicle-type" className="text-white">Vehicle Type</Label>
+                        <Select value={formData.vehicle_type} onValueChange={(value) => handleInputChange('vehicle_type', value)}>
+                          <SelectTrigger className="bg-white/10 border-white/30 text-white" data-testid="vehicle-type-select">
+                            <SelectValue placeholder="Select vehicle type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {vehicleTypes.map((type) => (
+                              <SelectItem key={type.value} value={type.value}>
+                                {type.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label htmlFor="license-plate" className="text-white">License Plate (Optional)</Label>
+                        <Input
+                          id="license-plate"
+                          type="text"
+                          value={formData.license_plate}
+                          onChange={(e) => handleInputChange('license_plate', e.target.value)}
+                          placeholder="ABC123"
+                          className="bg-white/10 border-white/30 text-white placeholder-white/50"
+                          data-testid="license-plate"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="vehicle-desc" className="text-white">Vehicle Description (Optional)</Label>
+                      <Textarea
+                        id="vehicle-desc"
+                        value={formData.vehicle_description}
+                        onChange={(e) => handleInputChange('vehicle_description', e.target.value)}
+                        placeholder="Color, make, model, markings, damage..."
+                        className="bg-white/10 border-white/30 text-white placeholder-white/50"
+                        rows={2}
+                        data-testid="vehicle-description"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Additional Information */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white">Additional Information</h3>
+                
+                <div>
+                  <Label htmlFor="notes" className="text-white">Additional Notes (Optional)</Label>
+                  <Textarea
+                    id="notes"
+                    value={formData.additional_notes}
+                    onChange={(e) => handleInputChange('additional_notes', e.target.value)}
+                    placeholder="Any other relevant information..."
+                    className="bg-white/10 border-white/30 text-white placeholder-white/50"
+                    rows={3}
+                    data-testid="additional-notes"
+                  />
+                </div>
+                
+                <div className="space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="is-ongoing"
+                      checked={formData.is_ongoing}
+                      onCheckedChange={(checked) => handleInputChange('is_ongoing', checked)}
+                      data-testid="is-ongoing-checkbox"
+                    />
+                    <Label htmlFor="is-ongoing" className="text-white">This activity is currently ongoing</Label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="is-urgent"
+                      checked={formData.is_urgent}
+                      onCheckedChange={(checked) => handleInputChange('is_urgent', checked)}
+                      data-testid="is-urgent-checkbox"
+                    />
+                    <Label htmlFor="is-urgent" className="text-white text-red-400">This is an urgent situation requiring immediate community attention</Label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <div className="pt-6">
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={loading}
+                  className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3"
+                  data-testid="submit-report-form-btn"
+                >
+                  {loading ? 'Submitting Report...' : 'Submit Anonymous Report'}
+                </Button>
+                <p className="text-white/70 text-sm mt-3 text-center">
+                  Your report will be completely anonymous. No personal information is collected or stored.
+                </p>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default ReportForm;
