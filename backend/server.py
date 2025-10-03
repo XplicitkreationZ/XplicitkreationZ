@@ -142,6 +142,14 @@ async def create_report(report: ICEReportCreate):
     """Submit an anonymous ICE enforcement report"""
     try:
         report_dict = report.dict()
+        
+        # Auto-geocode address if coordinates not provided
+        if report_dict.get('latitude') is None or report_dict.get('longitude') is None:
+            lat, lng = await geocode_address(report_dict['location_address'])
+            if lat and lng:
+                report_dict['latitude'] = lat
+                report_dict['longitude'] = lng
+        
         report_obj = ICEReport(**report_dict)
         
         # Prepare for MongoDB storage
