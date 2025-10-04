@@ -168,13 +168,39 @@ const ReportForm = () => {
     }
 
     setLoading(true);
+    setUploading(true);
 
     try {
-      const response = await axios.post(`${API}/reports`, formData);
+      // Use FormData for file upload
+      const submitData = new FormData();
+      
+      // Add form fields
+      Object.keys(formData).forEach(key => {
+        if (formData[key] !== null && formData[key] !== '') {
+          submitData.append(key, formData[key]);
+        }
+      });
+
+      // Add media files
+      mediaFiles.forEach(mediaFile => {
+        submitData.append('media_files', mediaFile.file);
+      });
+
+      // Choose endpoint based on whether there are media files
+      const endpoint = mediaFiles.length > 0 ? `${API}/reports-with-media` : `${API}/reports`;
+      const requestData = mediaFiles.length > 0 ? submitData : formData;
+      
+      const response = await axios.post(endpoint, requestData, {
+        headers: mediaFiles.length > 0 ? {
+          'Content-Type': 'multipart/form-data',
+        } : {
+          'Content-Type': 'application/json',
+        }
+      });
       
       toast({
         title: 'Report submitted successfully',
-        description: 'Your anonymous report has been recorded. Thank you for helping keep the community safe.',
+        description: `Your anonymous report${mediaFiles.length > 0 ? ` with ${mediaFiles.length} media file(s)` : ''} has been recorded. Thank you for helping keep the community safe.`,
       });
       
       // Navigate to map or home after successful submission
@@ -189,6 +215,7 @@ const ReportForm = () => {
       });
     } finally {
       setLoading(false);
+      setUploading(false);
     }
   };
 
