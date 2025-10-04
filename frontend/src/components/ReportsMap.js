@@ -244,7 +244,7 @@ const ReportsMap = () => {
                         </div>
                         
                         {selectedReport?.id === report.id && (
-                          <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
+                          <div className="mt-4 pt-4 border-t border-white/10 space-y-3">
                             {report.agent_description && (
                               <div>
                                 <span className="text-white/80 font-medium text-sm">Agent Description: </span>
@@ -267,6 +267,11 @@ const ReportsMap = () => {
                               <div>
                                 <span className="text-white/80 font-medium text-sm">Additional Notes: </span>
                                 <span className="text-white/70 text-sm">{report.additional_notes}</span>
+                              </div>
+                            )}
+                            {report.media_files && report.media_files.length > 0 && (
+                              <div className="mt-3">
+                                <MediaViewer mediaFiles={report.media_files} reportId={report.id} />
                               </div>
                             )}
                           </div>
