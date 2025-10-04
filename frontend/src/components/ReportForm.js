@@ -439,6 +439,88 @@ const ReportForm = () => {
                 )}
               </div>
 
+              {/* Media Upload Section */}
+              <div className="space-y-4">
+                <div className="flex items-center space-x-2 mb-4">
+                  <Upload className="h-5 w-5 text-blue-400" />
+                  <h3 className="text-lg font-semibold text-white">Photo & Video Evidence (Optional)</h3>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="media-upload" className="text-white block mb-2">
+                      Upload photos or videos to support your report
+                    </Label>
+                    <div className="border-2 border-dashed border-white/30 rounded-lg p-6 text-center">
+                      <input
+                        type="file"
+                        id="media-upload"
+                        multiple
+                        accept="image/*,video/*"
+                        onChange={handleFileUpload}
+                        className="hidden"
+                        data-testid="media-upload"
+                      />
+                      <label 
+                        htmlFor="media-upload" 
+                        className="cursor-pointer flex flex-col items-center space-y-2"
+                      >
+                        <Upload className="h-8 w-8 text-white/50" />
+                        <span className="text-white/70">Click to upload photos or videos</span>
+                        <span className="text-white/50 text-sm">Supports JPG, PNG, MP4, WebM (max 50MB each)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Display uploaded files */}
+                  {mediaFiles.length > 0 && (
+                    <div className="space-y-3">
+                      <p className="text-white/80 font-medium">
+                        {mediaFiles.length} file{mediaFiles.length > 1 ? 's' : ''} selected:
+                      </p>
+                      <div className="grid gap-3">
+                        {mediaFiles.map((file) => (
+                          <div key={file.id} className="bg-white/5 border border-white/20 rounded-lg p-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center space-x-3">
+                                <div className="flex-shrink-0">
+                                  {file.type === 'image' ? (
+                                    <div className="w-12 h-12 bg-blue-600/20 rounded-lg flex items-center justify-center">
+                                      <Image className="h-6 w-6 text-blue-400" />
+                                    </div>
+                                  ) : (
+                                    <div className="w-12 h-12 bg-purple-600/20 rounded-lg flex items-center justify-center">
+                                      <Video className="h-6 w-6 text-purple-400" />
+                                    </div>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="text-white/90 text-sm font-medium truncate max-w-xs">
+                                    {file.name}
+                                  </p>
+                                  <p className="text-white/60 text-xs">
+                                    {formatFileSize(file.size)} • {file.type}
+                                  </p>
+                                </div>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeFile(file.id)}
+                                className="text-white/70 hover:text-red-400 hover:bg-red-600/10"
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               {/* Additional Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-white">Additional Information</h3>
