@@ -233,6 +233,87 @@ async def create_report(report: ICEReportCreate):
         logging.error(f"Error creating report: {e}")
         raise HTTPException(status_code=500, detail="Failed to create report")
 
+@api_router.post("/reports-with-media", response_model=ICEReport)
+async def create_report_with_media(
+    location_address: str = Form(...),
+    incident_date: str = Form(...),
+    incident_time: str = Form(...),
+    activity_type: ActivityType = Form(...),
+    num_agents: int = Form(...),
+    agent_description: Optional[str] = Form(None),
+    vehicle_present: bool = Form(False),
+    vehicle_type: Optional[VehicleType] = Form(None),
+    vehicle_description: Optional[str] = Form(None),
+    license_plate: Optional[str] = Form(None),
+    additional_notes: Optional[str] = Form(None),
+    is_ongoing: bool = Form(False),
+    is_urgent: bool = Form(False),
+    latitude: Optional[float] = Form(None),
+    longitude: Optional[float] = Form(None),
+    media_files: List[UploadFile] = File(default=[])
+):
+    """Submit an anonymous ICE enforcement report with media files"""
+    try:
+        # Process uploaded files
+        processed_media = []
+        for file in media_files:
+            if file.filename:  # Only process files that were actually uploaded
+                media_file = await save_uploaded_file(file)
+                if media_file:
+                    processed_media.append(media_file)
+        
+        # Create report data
+        report_data = {
+            "location_address": location_address,
+            "incident_date": incident_date,
+            "incident_time": incident_time,
+            "activity_type": activity_type,
+            "num_agents": num_agents,
+            "agent_description": agent_description,
+            "vehicle_present": vehicle_present,
+            "vehicle_type": vehicle_type,
+            "vehicle_description": vehicle_description,
+            "license_plate": license_plate,
+            "additional_notes": additional_notes,
+            "is_ongoing": is_ongoing,
+            "is_urgent": is_urgent,
+            "latitude": latitude,
+            "longitude": longitude,
+            "media_files": processed_media
+        }
+        
+        # Auto-geocode address if coordinates not provided
+        if not latitude or not longitude:
+            lat, lng = await geocode_address(location_address)
+            if lat and lng:
+                report_data['latitude'] = lat
+                report_data['longitude'] = lng
+        
+        report_obj = ICEReport(**report_data)
+        
+        # Prepare for MongoDB storage
+        mongo_data = prepare_for_mongo(report_obj.dict())
+        
+        result = await db.ice_reports.insert_one(mongo_data)
+        
+        if result.inserted_id:
+            return report_obj
+        else:
+            raise HTTPException(status_code=500, detail="Failed to create report")
+            
+    except Exception as e:
+        logging.error(f"Error creating report with media: {e}")
+        raise HTTPException(status_code=500, detail="Failed to create report with media")
+
+@api_router.get("/media/{filename}")
+async def get_media_file(filename: str):
+    """Serve uploaded media files"""
+    file_path = UPLOADS_DIR / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="Media file not found")
+    
+    return FileResponse(file_path)
+
 @api_router.get("/reports", response_model=List[ICEReport])
 async def get_reports(limit: int = 100, skip: int = 0):
     """Get all ICE enforcement reports"""
