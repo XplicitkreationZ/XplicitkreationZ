@@ -566,14 +566,19 @@ const ReportForm = () => {
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={loading}
+                  disabled={loading || uploading}
                   className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3"
                   data-testid="submit-report-form-btn"
                 >
-                  {loading ? 'Submitting Report...' : 'Submit Anonymous Report'}
+                  {uploading ? 'Uploading Files...' : loading ? 'Submitting Report...' : 'Submit Anonymous Report'}
                 </Button>
                 <p className="text-white/70 text-sm mt-3 text-center">
                   Your report will be completely anonymous. No personal information is collected or stored.
+                  {mediaFiles.length > 0 && (
+                    <span className="block mt-1">
+                      📎 {mediaFiles.length} media file{mediaFiles.length > 1 ? 's' : ''} will be uploaded securely.
+                    </span>
+                  )}
                 </p>
               </div>
             </form>
