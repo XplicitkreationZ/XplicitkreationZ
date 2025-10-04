@@ -8,7 +8,7 @@ import { Label } from './ui/label';
 import { Textarea } from './ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Checkbox } from './ui/checkbox';
-import { ArrowLeft, MapPin, Clock, Users, Car, AlertTriangle, Shield } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Users, Car, AlertTriangle, Shield, Upload, X, Image, Video } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 import { Link } from 'react-router-dom';
 
