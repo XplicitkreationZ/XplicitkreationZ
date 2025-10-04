@@ -59,6 +59,14 @@ class VehicleType(str, Enum):
     other = "other"
 
 # Define Models
+class MediaFile(BaseModel):
+    filename: str
+    original_filename: str
+    file_type: str  # 'image' or 'video'
+    mime_type: str
+    file_size: int
+    upload_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 class ICEReport(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -82,6 +90,9 @@ class ICEReport(BaseModel):
     vehicle_type: Optional[VehicleType] = None
     vehicle_description: Optional[str] = None
     license_plate: Optional[str] = None
+    
+    # Media evidence
+    media_files: List[MediaFile] = Field(default_factory=list)
     
     # Additional details
     additional_notes: Optional[str] = None
