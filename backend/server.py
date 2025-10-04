@@ -141,6 +141,51 @@ async def geocode_address(address: str) -> tuple:
         logging.warning(f"Geocoding failed for address '{address}': {e}")
         return None, None
 
+# File upload utilities
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
+ALLOWED_VIDEO_TYPES = {"video/mp4", "video/webm", "video/mov", "video/avi", "video/quicktime"}
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB limit
+
+async def save_uploaded_file(file: UploadFile) -> Optional[MediaFile]:
+    """Save uploaded file and return MediaFile object"""
+    try:
+        # Validate file type
+        mime_type = file.content_type
+        if mime_type not in ALLOWED_IMAGE_TYPES and mime_type not in ALLOWED_VIDEO_TYPES:
+            raise HTTPException(status_code=400, detail=f"Unsupported file type: {mime_type}")
+        
+        # Check file size
+        file.file.seek(0, 2)  # Seek to end
+        file_size = file.file.tell()
+        file.file.seek(0)  # Reset to beginning
+        
+        if file_size > MAX_FILE_SIZE:
+            raise HTTPException(status_code=400, detail="File too large. Maximum size is 50MB")
+        
+        # Generate unique filename
+        file_extension = mimetypes.guess_extension(mime_type) or '.bin'
+        unique_filename = f"{uuid.uuid4()}{file_extension}"
+        file_path = UPLOADS_DIR / unique_filename
+        
+        # Save file
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        
+        # Determine file type
+        file_type = "image" if mime_type in ALLOWED_IMAGE_TYPES else "video"
+        
+        return MediaFile(
+            filename=unique_filename,
+            original_filename=file.filename or "unknown",
+            file_type=file_type,
+            mime_type=mime_type,
+            file_size=file_size
+        )
+        
+    except Exception as e:
+        logging.error(f"Error saving uploaded file: {e}")
+        return None
+
 # Helper functions
 def prepare_for_mongo(data):
     """Convert datetime objects to ISO strings for MongoDB storage"""
