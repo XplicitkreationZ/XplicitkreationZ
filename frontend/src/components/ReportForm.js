@@ -66,6 +66,70 @@ const ReportForm = () => {
     }));
   };
 
+  const handleFileUpload = (event) => {
+    const files = Array.from(event.target.files);
+    const validFiles = [];
+
+    files.forEach(file => {
+      // Check file type
+      const isImage = file.type.startsWith('image/');
+      const isVideo = file.type.startsWith('video/');
+      
+      if (!isImage && !isVideo) {
+        toast({
+          title: 'Invalid file type',
+          description: `${file.name} is not a supported image or video file.`,
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      // Check file size (50MB limit)
+      const maxSize = 50 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast({
+          title: 'File too large',
+          description: `${file.name} is larger than 50MB limit.`,
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      validFiles.push({
+        file,
+        id: Math.random().toString(36).substr(2, 9),
+        name: file.name,
+        size: file.size,
+        type: isImage ? 'image' : 'video',
+        preview: isImage ? URL.createObjectURL(file) : null
+      });
+    });
+
+    setMediaFiles(prev => [...prev, ...validFiles]);
+    event.target.value = ''; // Reset input
+  };
+
+  const removeFile = (fileId) => {
+    setMediaFiles(prev => {
+      const updated = prev.filter(f => f.id !== fileId);
+      // Cleanup preview URLs
+      prev.forEach(f => {
+        if (f.preview && f.id === fileId) {
+          URL.revokeObjectURL(f.preview);
+        }
+      });
+      return updated;
+    });
+  };
+
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
   const getCurrentLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
