@@ -37,6 +37,9 @@ const ReportForm = () => {
     is_urgent: false
   });
 
+  const [mediaFiles, setMediaFiles] = useState([]);
+  const [uploading, setUploading] = useState(false);
+
   const activityTypes = [
     { value: 'patrol', label: 'Patrol Activity' },
     { value: 'arrest', label: 'Arrest/Detention' },
