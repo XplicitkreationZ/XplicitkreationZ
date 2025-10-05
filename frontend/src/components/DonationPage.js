@@ -153,36 +153,36 @@ const DonationPage = () => {
         </div>
 
         {/* Cryptocurrency Wallets */}
-        <div className=\"mb-12\">
-          <h3 className=\"text-2xl font-semibold text-white mb-6 text-center\">Cryptocurrency Donations</h3>
-          <div className=\"grid md:grid-cols-3 gap-6\">
+        <div className="mb-12">
+          <h3 className="text-2xl font-semibold text-white mb-6 text-center">Cryptocurrency Donations</h3>
+          <div className="grid md:grid-cols-3 gap-6">
             {Object.entries(walletAddresses).map(([crypto, wallet]) => (
-              <Card key={crypto} className=\"bg-white/10 backdrop-blur-md border-white/20\">
+              <Card key={crypto} className="bg-white/10 backdrop-blur-md border-white/20">
                 <CardHeader>
-                  <CardTitle className=\"text-white flex items-center justify-between\">
-                    <div className=\"flex items-center space-x-2\">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
                       <span className={`text-2xl ${wallet.color}`}>{wallet.icon}</span>
                       <span>{wallet.name}</span>
                     </div>
-                    <Wallet className=\"h-5 w-5 text-white/70\" />
+                    <Wallet className="h-5 w-5 text-white/70" />
                   </CardTitle>
                 </CardHeader>
-                <CardContent className=\"space-y-4\">
+                <CardContent className="space-y-4">
                   {/* QR Code */}
-                  <div className=\"flex justify-center\">
-                    <div className=\"bg-white p-2 rounded-lg\">
+                  <div className="flex justify-center">
+                    <div className="bg-white p-2 rounded-lg">
                       <img 
                         src={generateQRCodeUrl(wallet.address)}
                         alt={`${wallet.name} QR Code`}
-                        className=\"w-32 h-32\"
+                        className="w-32 h-32"
                       />
                     </div>
                   </div>
                   
                   {/* Address */}
                   <div>
-                    <Label className=\"text-white/80 text-sm block mb-2\">Wallet Address:</Label>
-                    <div className=\"bg-black/30 border border-white/20 rounded-lg p-3 break-all text-white/90 text-sm font-mono\">
+                    <Label className="text-white/80 text-sm block mb-2">Wallet Address:</Label>
+                    <div className="bg-black/30 border border-white/20 rounded-lg p-3 break-all text-white/90 text-sm font-mono">
                       {wallet.address}
                     </div>
                   </div>
@@ -190,12 +190,12 @@ const DonationPage = () => {
                   {/* Copy Button */}
                   <Button
                     onClick={() => copyToClipboard(wallet.address, crypto)}
-                    className=\"w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700\"
+                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
                   >
                     {copiedAddress === crypto ? (
-                      <><Check className=\"mr-2 h-4 w-4\" /> Copied!</>
+                      <><Check className="mr-2 h-4 w-4" /> Copied!</>
                     ) : (
-                      <><Copy className=\"mr-2 h-4 w-4\" /> Copy Address</>
+                      <><Copy className="mr-2 h-4 w-4" /> Copy Address</>
                     )}
                   </Button>
                   
