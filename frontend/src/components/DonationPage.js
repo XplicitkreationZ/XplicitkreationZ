@@ -135,15 +135,15 @@ const DonationPage = () => {
         </div>
 
         {/* Suggested Amounts */}
-        <div className=\"text-center mb-12\">
-          <h3 className=\"text-2xl font-semibold text-white mb-6\">Suggested Donation Amounts</h3>
-          <div className=\"grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto\">
+        <div className="text-center mb-12">
+          <h3 className="text-2xl font-semibold text-white mb-6">Suggested Donation Amounts</h3>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
             {suggestedAmounts.map((amount, index) => (
-              <Card key={index} className=\"bg-white/10 backdrop-blur-md border-white/20 hover:bg-white/15 transition-colors cursor-pointer\">
-                <CardContent className=\"p-4 text-center\">
-                  <div className=\"text-2xl font-bold text-white mb-1\">${amount.usd}</div>
-                  <div className=\"text-white/70 text-sm mb-2\">≈ {amount.btc} BTC</div>
-                  <Badge className=\"bg-blue-600/20 text-blue-400 border-blue-600/30 text-xs\">
+              <Card key={index} className="bg-white/10 backdrop-blur-md border-white/20 hover:bg-white/15 transition-colors cursor-pointer">
+                <CardContent className="p-4 text-center">
+                  <div className="text-2xl font-bold text-white mb-1">${amount.usd}</div>
+                  <div className="text-white/70 text-sm mb-2">≈ {amount.btc} BTC</div>
+                  <Badge className="bg-blue-600/20 text-blue-400 border-blue-600/30 text-xs">
                     {amount.label}
                   </Badge>
                 </CardContent>
