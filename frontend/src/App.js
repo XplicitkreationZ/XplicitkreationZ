@@ -213,6 +213,7 @@ function App() {
           <Route path="/map" element={<ReportsMap />} />
           <Route path="/reports" element={<ReportsList />} />
           <Route path="/alerts" element={<AlertsDashboard />} />
+          <Route path="/donate" element={<DonationPage />} />
         </Routes>
       </BrowserRouter>
       <Toaster />
