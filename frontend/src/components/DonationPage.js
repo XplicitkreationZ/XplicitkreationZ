@@ -11,7 +11,6 @@ const DonationPage = () => {
   const { toast } = useToast();
   const [copiedAddress, setCopiedAddress] = useState(null);
 
-  // Cryptocurrency wallet addresses (these would be your actual wallet addresses)
   const walletAddresses = {
     bitcoin: {
       name: 'Bitcoin (BTC)',
@@ -36,19 +35,6 @@ const DonationPage = () => {
     }
   };
 
-  const suggestedAmounts = [
-    { usd: 5, btc: '0.0001', label: 'Coffee' },
-    { usd: 25, btc: '0.0005', label: 'Lunch' },
-    { usd: 50, btc: '0.001', label: 'Dinner' },
-    { usd: 100, btc: '0.002', label: 'Generous' }
-  ];
-
-  const fundingGoals = [
-    { category: 'Server Hosting', percentage: 75, amount: '$150/month', description: 'Cloud infrastructure and database hosting' },
-    { category: 'Development', percentage: 40, amount: '$200/month', description: 'Platform improvements and new features' },
-    { category: 'Security', percentage: 60, amount: '$100/month', description: 'SSL certificates and security monitoring' }
-  ];
-
   const copyToClipboard = async (address, crypto) => {
     try {
       await navigator.clipboard.writeText(address);
@@ -57,7 +43,6 @@ const DonationPage = () => {
         title: 'Address copied!',
         description: `${walletAddresses[crypto].name} address copied to clipboard.`,
       });
-      
       setTimeout(() => setCopiedAddress(null), 2000);
     } catch (err) {
       toast({
