@@ -75,16 +75,16 @@ const DonationPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
       {/* Header */}
-      <header className=\"bg-black/20 backdrop-blur-md border-b border-white/10\">
-        <div className=\"max-w-7xl mx-auto px-6 py-4\">
-          <div className=\"flex items-center justify-between\">
-            <Link to=\"/\" className=\"flex items-center space-x-3\">
-              <Shield className=\"h-8 w-8 text-blue-400\" />
-              <h1 className=\"text-2xl font-bold text-white\">Shield Patrol</h1>
+      <header className="bg-black/20 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <Link to="/" className="flex items-center space-x-3">
+              <Shield className="h-8 w-8 text-blue-400" />
+              <h1 className="text-2xl font-bold text-white">Shield Patrol</h1>
             </Link>
-            <Link to=\"/\">
-              <Button variant=\"outline\" className=\"border-white/30 text-white hover:bg-white/10\">
-                <ArrowLeft className=\"mr-2 h-4 w-4\" />
+            <Link to="/">
+              <Button variant="outline" className="border-white/30 text-white hover:bg-white/10">
+                <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Home
               </Button>
             </Link>
