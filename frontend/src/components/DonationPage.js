@@ -292,7 +292,7 @@ const DonationPage = () => {
                   information about donors. Your privacy is protected by the inherent anonymity of blockchain transactions.
                 </p>
                 <p className="text-amber-200/80 text-xs">
-                  For maximum privacy, consider using privacy coins like Monero (XMR) or privacy-enhanced wallets.
+                  For maximum privacy, consider using privacy-enhanced wallets or mixing services.
                   All donations support our mission to protect communities through anonymous reporting.
                 </p>
               </div>
