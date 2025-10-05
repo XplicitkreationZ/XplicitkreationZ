@@ -113,6 +113,24 @@ const Home = () => {
               </Button>
             </Link>
           </div>
+          
+          {/* Support Section */}
+          <div className="mt-8 text-center">
+            <p className="text-white/60 text-sm mb-4">
+              Help keep this platform running and protect communities
+            </p>
+            <Link to="/donate">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="border-green-500/50 text-green-400 hover:bg-green-500/10 px-6 py-2 rounded-full font-medium transition-all"
+                data-testid="support-platform-btn"
+              >
+                <Heart className="mr-2 h-4 w-4" />
+                Support the Platform
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
