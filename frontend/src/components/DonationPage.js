@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
 import { Card, CardHeader, CardContent, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
+import { Label } from './ui/label';
 import { ArrowLeft, Shield, Heart, Copy, Check, Server, Code, Users, Lock, Bitcoin, Wallet } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
