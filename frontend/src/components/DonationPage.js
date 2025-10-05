@@ -254,32 +254,32 @@ const DonationPage = () => {
             </CardContent>
           </Card>
 
-          <Card className=\"bg-white/10 backdrop-blur-md border-white/20\">
+          <Card className="bg-white/10 backdrop-blur-md border-white/20">
             <CardHeader>
-              <CardTitle className=\"text-white flex items-center\">
-                <Heart className=\"mr-2 h-5 w-5 text-red-400\" />
+              <CardTitle className="text-white flex items-center">
+                <Heart className="mr-2 h-5 w-5 text-red-400" />
                 Funding Progress
               </CardTitle>
             </CardHeader>
-            <CardContent className=\"space-y-6\">
+            <CardContent className="space-y-6">
               {fundingGoals.map((goal, index) => (
-                <div key={index} className=\"space-y-2\">
-                  <div className=\"flex justify-between items-center\">
-                    <span className=\"text-white/90 font-medium\">{goal.category}</span>
-                    <span className=\"text-white/70 text-sm\">{goal.amount}</span>
+                <div key={index} className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-white/90 font-medium">{goal.category}</span>
+                    <span className="text-white/70 text-sm">{goal.amount}</span>
                   </div>
-                  <div className=\"w-full bg-white/20 rounded-full h-2\">
+                  <div className="w-full bg-white/20 rounded-full h-2">
                     <div 
-                      className=\"bg-gradient-to-r from-green-500 to-blue-500 h-2 rounded-full transition-all duration-300\"
+                      className="bg-gradient-to-r from-green-500 to-blue-500 h-2 rounded-full transition-all duration-300"
                       style={{ width: `${goal.percentage}%` }}
                     ></div>
                   </div>
-                  <p className=\"text-white/60 text-xs\">{goal.description}</p>
+                  <p className="text-white/60 text-xs">{goal.description}</p>
                 </div>
               ))}
               
-              <div className=\"mt-6 p-4 bg-green-600/10 border border-green-600/30 rounded-lg\">
-                <p className=\"text-green-400 text-sm text-center\">
+              <div className="mt-6 p-4 bg-green-600/10 border border-green-600/30 rounded-lg">
+                <p className="text-green-400 text-sm text-center">
                   🎯 Your donations directly impact community safety and platform sustainability
                 </p>
               </div>
