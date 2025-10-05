@@ -308,9 +308,9 @@ const DonationPage = () => {
         </Card>
 
         {/* Thank You Section */}
-        <div className=\"text-center mt-12\">
-          <h3 className=\"text-2xl font-semibold text-white mb-4\">Thank You for Supporting Community Safety</h3>
-          <p className=\"text-white/80 max-w-2xl mx-auto\">
+        <div className="text-center mt-12">
+          <h3 className="text-2xl font-semibold text-white mb-4">Thank You for Supporting Community Safety</h3>
+          <p className="text-white/80 max-w-2xl mx-auto">
             Every donation, no matter the size, helps keep this platform running and supports communities 
             in staying informed and safe. Together, we're building a more transparent and protected society.
           </p>
