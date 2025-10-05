@@ -288,17 +288,17 @@ const DonationPage = () => {
         </div>
 
         {/* Privacy Notice */}
-        <Card className=\"bg-amber-900/30 border-amber-700/50 backdrop-blur-md\">
-          <CardContent className=\"p-6\">
-            <div className=\"flex items-start space-x-4\">
-              <Lock className=\"h-6 w-6 text-amber-400 mt-1 flex-shrink-0\" />
+        <Card className="bg-amber-900/30 border-amber-700/50 backdrop-blur-md">
+          <CardContent className="p-6">
+            <div className="flex items-start space-x-4">
+              <Lock className="h-6 w-6 text-amber-400 mt-1 flex-shrink-0" />
               <div>
-                <h4 className=\"text-amber-400 font-semibold mb-2\">Privacy & Anonymity Guaranteed</h4>
-                <p className=\"text-amber-200/90 text-sm leading-relaxed mb-4\">
+                <h4 className="text-amber-400 font-semibold mb-2">Privacy & Anonymity Guaranteed</h4>
+                <p className="text-amber-200/90 text-sm leading-relaxed mb-4">
                   All cryptocurrency donations are completely anonymous. We do not collect, store, or track any personal 
                   information about donors. Your privacy is protected by the inherent anonymity of blockchain transactions.
                 </p>
-                <p className=\"text-amber-200/80 text-xs\">
+                <p className="text-amber-200/80 text-xs">
                   For maximum privacy, consider using privacy coins like Monero (XMR) or privacy-enhanced wallets.
                   All donations support our mission to protect communities through anonymous reporting.
                 </p>
