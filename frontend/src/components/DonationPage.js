@@ -14,14 +14,14 @@ const DonationPage = () => {
   const walletAddresses = {
     bitcoin: {
       name: 'Bitcoin (BTC)',
-      address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+      address: '39z5k1QTdSAuBfqLBTJnWaQJw5p3QscQfH,
       icon: 'BTC',
       color: 'text-orange-400',
       bgColor: 'bg-orange-600/20 border-orange-600/30'
     },
     ethereum: {
       name: 'Ethereum (ETH)',
-      address: '0x742d35Cc6634C0532925a3b8D96d5c8BFEF9872c',
+      address: '0x29D117FF10eA939DC98a3FdB8dE7a6f141636289',
       icon: 'ETH',
       color: 'text-blue-400',
       bgColor: 'bg-blue-600/20 border-blue-600/30'
