@@ -35,6 +35,34 @@ const DonationPage = () => {
     }
   };
 
+  const suggestedAmounts = [
+    { usd: 5, btc: '0.0001', label: 'Coffee' },
+    { usd: 25, btc: '0.0005', label: 'Supporter' },
+    { usd: 50, btc: '0.001', label: 'Advocate' },
+    { usd: 100, btc: '0.002', label: 'Champion' }
+  ];
+
+  const fundingGoals = [
+    {
+      category: 'Server Hosting',
+      amount: '$200/month',
+      percentage: 75,
+      description: 'Reliable infrastructure for 24/7 uptime'
+    },
+    {
+      category: 'Security & SSL',
+      amount: '$50/month',
+      percentage: 90,
+      description: 'Enhanced security and encryption'
+    },
+    {
+      category: 'Development',
+      amount: '$300/month',
+      percentage: 45,
+      description: 'New features and improvements'
+    }
+  ];
+
   const copyToClipboard = async (address, crypto) => {
     try {
       await navigator.clipboard.writeText(address);
