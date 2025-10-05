@@ -105,30 +105,30 @@ const DonationPage = () => {
         </div>
       </header>
 
-      <div className=\"max-w-6xl mx-auto px-6 py-12\">
+      <div className="max-w-6xl mx-auto px-6 py-12">
         {/* Hero Section */}
-        <div className=\"text-center mb-12\">
-          <div className=\"flex justify-center mb-6\">
-            <div className=\"bg-gradient-to-br from-red-500 to-blue-600 p-4 rounded-full\">
-              <Heart className=\"h-12 w-12 text-white\" />
+        <div className="text-center mb-12">
+          <div className="flex justify-center mb-6">
+            <div className="bg-gradient-to-br from-red-500 to-blue-600 p-4 rounded-full">
+              <Heart className="h-12 w-12 text-white" />
             </div>
           </div>
-          <h2 className=\"text-4xl font-bold text-white mb-4\">Support Community Safety</h2>
-          <p className=\"text-xl text-white/80 max-w-3xl mx-auto mb-6\">
+          <h2 className="text-4xl font-bold text-white mb-4">Support Community Safety</h2>
+          <p className="text-xl text-white/80 max-w-3xl mx-auto mb-6">
             Help keep our anonymous ICE enforcement tracking platform running. Your donations directly support 
             server costs, security measures, and platform improvements to protect communities.
           </p>
-          <div className=\"flex items-center justify-center space-x-6 text-sm text-white/70\">
-            <div className=\"flex items-center space-x-2\">
-              <Lock className=\"h-4 w-4\" />
+          <div className="flex items-center justify-center space-x-6 text-sm text-white/70">
+            <div className="flex items-center space-x-2">
+              <Lock className="h-4 w-4" />
               <span>100% Anonymous</span>
             </div>
-            <div className=\"flex items-center space-x-2\">
-              <Shield className=\"h-4 w-4\" />
+            <div className="flex items-center space-x-2">
+              <Shield className="h-4 w-4" />
               <span>Privacy Protected</span>
             </div>
-            <div className=\"flex items-center space-x-2\">
-              <Bitcoin className=\"h-4 w-4\" />
+            <div className="flex items-center space-x-2">
+              <Bitcoin className="h-4 w-4" />
               <span>Crypto Only</span>
             </div>
           </div>
