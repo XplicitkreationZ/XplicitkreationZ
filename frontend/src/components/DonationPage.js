@@ -25,13 +25,6 @@ const DonationPage = () => {
       icon: 'ETH',
       color: 'text-blue-400',
       bgColor: 'bg-blue-600/20 border-blue-600/30'
-    },
-    monero: {
-      name: 'Monero (XMR)',
-      address: '4AdUndXHHZ6cfufTMvppY6JwXNouMBzSkbLYfpAV5Usx3skxNgYeYTRJ5BnVps5n9D3Zd7FZm1V5T8fKqS4mQyaK9VqKw7P',
-      icon: 'XMR',
-      color: 'text-purple-400',
-      bgColor: 'bg-purple-600/20 border-purple-600/30'
     }
   };
 
