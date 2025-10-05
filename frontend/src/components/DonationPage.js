@@ -209,45 +209,45 @@ const DonationPage = () => {
         </div>
 
         {/* How Funds Are Used */}
-        <div className=\"grid lg:grid-cols-2 gap-8 mb-12\">
-          <Card className=\"bg-white/10 backdrop-blur-md border-white/20\">
+        <div className="grid lg:grid-cols-2 gap-8 mb-12">
+          <Card className="bg-white/10 backdrop-blur-md border-white/20">
             <CardHeader>
-              <CardTitle className=\"text-white flex items-center\">
-                <Server className=\"mr-2 h-5 w-5 text-blue-400\" />
+              <CardTitle className="text-white flex items-center">
+                <Server className="mr-2 h-5 w-5 text-blue-400" />
                 How Your Donations Help
               </CardTitle>
             </CardHeader>
-            <CardContent className=\"space-y-4\">
-              <div className=\"space-y-4\">
-                <div className=\"flex items-start space-x-3\">
-                  <Server className=\"h-5 w-5 text-green-400 mt-1\" />
+            <CardContent className="space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-start space-x-3">
+                  <Server className="h-5 w-5 text-green-400 mt-1" />
                   <div>
-                    <h4 className=\"text-white font-semibold\">Infrastructure Costs</h4>
-                    <p className=\"text-white/70 text-sm\">Server hosting, database management, and CDN services for fast, reliable access worldwide.</p>
+                    <h4 className="text-white font-semibold">Infrastructure Costs</h4>
+                    <p className="text-white/70 text-sm">Server hosting, database management, and CDN services for fast, reliable access worldwide.</p>
                   </div>
                 </div>
                 
-                <div className=\"flex items-start space-x-3\">
-                  <Lock className=\"h-5 w-5 text-blue-400 mt-1\" />
+                <div className="flex items-start space-x-3">
+                  <Lock className="h-5 w-5 text-blue-400 mt-1" />
                   <div>
-                    <h4 className=\"text-white font-semibold\">Security & Privacy</h4>
-                    <p className=\"text-white/70 text-sm\">SSL certificates, security monitoring, and privacy-enhancing infrastructure.</p>
+                    <h4 className="text-white font-semibold">Security & Privacy</h4>
+                    <p className="text-white/70 text-sm">SSL certificates, security monitoring, and privacy-enhancing infrastructure.</p>
                   </div>
                 </div>
                 
-                <div className=\"flex items-start space-x-3\">
-                  <Code className=\"h-5 w-5 text-purple-400 mt-1\" />
+                <div className="flex items-start space-x-3">
+                  <Code className="h-5 w-5 text-purple-400 mt-1" />
                   <div>
-                    <h4 className=\"text-white font-semibold\">Platform Development</h4>
-                    <p className=\"text-white/70 text-sm\">New features, bug fixes, and improvements based on community feedback.</p>
+                    <h4 className="text-white font-semibold">Platform Development</h4>
+                    <p className="text-white/70 text-sm">New features, bug fixes, and improvements based on community feedback.</p>
                   </div>
                 </div>
                 
-                <div className=\"flex items-start space-x-3\">
-                  <Users className=\"h-5 w-5 text-yellow-400 mt-1\" />
+                <div className="flex items-start space-x-3">
+                  <Users className="h-5 w-5 text-yellow-400 mt-1" />
                   <div>
-                    <h4 className=\"text-white font-semibold\">Community Support</h4>
-                    <p className=\"text-white/70 text-sm\">Moderation, support resources, and community safety initiatives.</p>
+                    <h4 className="text-white font-semibold">Community Support</h4>
+                    <p className="text-white/70 text-sm">Moderation, support resources, and community safety initiatives.</p>
                   </div>
                 </div>
               </div>
