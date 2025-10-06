@@ -235,6 +235,7 @@ async def create_report(report: ICEReportCreate):
 
 @api_router.post("/reports-with-media", response_model=ICEReport)
 async def create_report_with_media(
+    request: Request,
     location_address: str = Form(...),
     incident_date: str = Form(...),
     incident_time: str = Form(...),
