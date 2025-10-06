@@ -21,7 +21,7 @@ const DonationPage = () => {
     },
     ethereum: {
       name: 'Ethereum (ETH)',
-      address: '0x29D117FF10eA939DC98a3FdB8dE7a6f141636289',
+      address: '',
       icon: 'ETH',
       color: 'text-blue-400',
       bgColor: 'bg-blue-600/20 border-blue-600/30'
