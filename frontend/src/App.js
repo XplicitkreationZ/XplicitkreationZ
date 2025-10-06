@@ -118,6 +118,23 @@ const Home = () => {
             </Link>
           </div>
           
+          {/* Emergency Legal Help */}
+          <div className="mt-8 text-center">
+            <p className="text-red-300 text-sm mb-4 font-semibold">
+              🚨 Detained by ICE? Need immediate legal help?
+            </p>
+            <Link to="/legal-help">
+              <Button 
+                size="lg" 
+                className="bg-orange-600 hover:bg-orange-700 text-white px-8 py-3 rounded-full font-semibold transition-all transform hover:scale-105"
+                data-testid="legal-help-btn"
+              >
+                <Scale className="mr-2 h-5 w-5" />
+                Get Legal Help Now
+              </Button>
+            </Link>
+          </div>
+          
           {/* Support Section */}
           <div className="mt-8 text-center">
             <p className="text-white/60 text-sm mb-4">
