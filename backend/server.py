@@ -149,7 +149,7 @@ ALLOWED_VIDEO_TYPES = {"video/mp4", "video/webm", "video/mov", "video/avi", "vid
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB limit
 
 async def save_uploaded_file(file: UploadFile) -> Optional[MediaFile]:
-    """Save uploaded file and return MediaFile object"""
+    """Save uploaded file with privacy protections"""
     try:
         # Validate file type
         mime_type = file.content_type
@@ -164,24 +164,31 @@ async def save_uploaded_file(file: UploadFile) -> Optional[MediaFile]:
         if file_size > MAX_FILE_SIZE:
             raise HTTPException(status_code=400, detail="File too large. Maximum size is 50MB")
         
+        # Read file content
+        file_content = file.file.read()
+        
+        # Remove EXIF data from images for privacy
+        if mime_type in ALLOWED_IMAGE_TYPES:
+            file_content = PrivacyProtector.remove_exif_data(file_content)
+        
         # Generate unique filename
         file_extension = mimetypes.guess_extension(mime_type) or '.bin'
         unique_filename = f"{uuid.uuid4()}{file_extension}"
         file_path = UPLOADS_DIR / unique_filename
         
-        # Save file
+        # Save cleaned file
         with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+            buffer.write(file_content)
         
         # Determine file type
         file_type = "image" if mime_type in ALLOWED_IMAGE_TYPES else "video"
         
         return MediaFile(
             filename=unique_filename,
-            original_filename=file.filename or "unknown",
+            original_filename="anonymous_file" + file_extension,  # Don't store real filename
             file_type=file_type,
             mime_type=mime_type,
-            file_size=file_size
+            file_size=len(file_content)
         )
         
     except Exception as e:
