@@ -264,6 +264,25 @@ async def create_report_with_media(
 ):
     """Submit an anonymous ICE enforcement report with media files"""
     try:
+        # Privacy protection: Generate anonymous request hash for rate limiting
+        client_ip = request.client.host if request.client else "unknown"
+        anonymized_ip = PrivacyProtector.anonymize_ip_address(client_ip)
+        user_agent = request.headers.get("user-agent", "")
+        
+        # Create rate limiting hash without storing identifying info
+        rate_limit_hash = hashlib.sha256(f"{anonymized_ip}_{user_agent[:20]}".encode()).hexdigest()[:16]
+        
+        # Check rate limits (10 reports per hour per anonymized signature)
+        if not rate_limiter.is_allowed(rate_limit_hash, limit=10, window=3600):
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait before submitting another report.")
+        
+        # Anonymize text fields
+        agent_description = PrivacyProtector.anonymize_text_data(agent_description or "")
+        additional_notes = PrivacyProtector.anonymize_text_data(additional_notes or "")
+        vehicle_description = PrivacyProtector.anonymize_text_data(vehicle_description or "")
+        
+        # Apply location privacy
+        location_data = PrivacyProtector.sanitize_location(location_address, latitude, longitude)
         # Process uploaded files
         processed_media = []
         for file in media_files:
