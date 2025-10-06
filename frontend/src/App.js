@@ -73,6 +73,9 @@ const Home = () => {
               <Link to="/alerts" className="text-white/80 hover:text-white transition-colors">
                 Alerts
               </Link>
+              <Link to="/legal-help" className="text-white/80 hover:text-white transition-colors">
+                Legal Help
+              </Link>
               <Link to="/donate" className="text-white/80 hover:text-white transition-colors">
                 Donate
               </Link>
