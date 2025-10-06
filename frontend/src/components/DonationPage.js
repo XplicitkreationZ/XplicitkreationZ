@@ -14,7 +14,7 @@ const DonationPage = () => {
   const walletAddresses = {
     bitcoin: {
       name: 'Bitcoin (BTC)',
-      address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+      address: '39z5k1QTdSAuBfqLBTJnWaQJw5p3QscQfH',
       icon: 'BTC',
       color: 'text-orange-400',
       bgColor: 'bg-orange-600/20 border-orange-600/30'
