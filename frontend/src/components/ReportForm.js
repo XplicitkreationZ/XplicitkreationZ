@@ -248,6 +248,9 @@ const ReportForm = () => {
           </p>
         </div>
 
+        {/* Privacy Notice */}
+        <PrivacyNotice />
+
         <Card className="bg-white/10 backdrop-blur-md border-white/20">
           <CardHeader>
             <CardTitle className="text-white flex items-center">
