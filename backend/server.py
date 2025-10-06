@@ -440,13 +440,26 @@ async def delete_report(report_id: str):
 # Include the router in the main app
 app.include_router(api_router)
 
+# Privacy-focused CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
+    allow_credentials=False,  # Disable credentials for anonymity
     allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],  # Only allow necessary methods
+    allow_headers=["content-type"],  # Minimal headers
 )
+
+# Privacy headers middleware
+@app.middleware("http")
+async def add_privacy_headers(request, call_next):
+    response = await call_next(request)
+    
+    # Add privacy-focused headers
+    privacy_headers = PrivacyProtector.get_privacy_headers()
+    for header, value in privacy_headers.items():
+        response.headers[header] = value
+    
+    return response
 
 # Configure logging
 logging.basicConfig(
