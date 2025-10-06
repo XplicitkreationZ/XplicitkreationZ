@@ -11,6 +11,7 @@ import { Checkbox } from './ui/checkbox';
 import { ArrowLeft, MapPin, Clock, Users, Car, AlertTriangle, Shield, Upload, X, Image, Video } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 import { Link } from 'react-router-dom';
+import PrivacyNotice from './PrivacyNotice';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
