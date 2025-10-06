@@ -12,6 +12,7 @@ import ReportsMap from './components/ReportsMap';
 import ReportsList from './components/ReportsList';
 import AlertsDashboard from './components/AlertsDashboard';
 import DonationPage from './components/DonationPage';
+import LegalHelpPage from './components/LegalHelpPage';
 import { Toaster } from './components/ui/toaster';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
