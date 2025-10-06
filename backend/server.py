@@ -291,9 +291,9 @@ async def create_report_with_media(
                 if media_file:
                     processed_media.append(media_file)
         
-        # Create report data
+        # Create report data with privacy protections
         report_data = {
-            "location_address": location_address,
+            "location_address": location_data["sanitized_address"],
             "incident_date": incident_date,
             "incident_time": incident_time,
             "activity_type": activity_type,
@@ -306,8 +306,8 @@ async def create_report_with_media(
             "additional_notes": additional_notes,
             "is_ongoing": is_ongoing,
             "is_urgent": is_urgent,
-            "latitude": latitude,
-            "longitude": longitude,
+            "latitude": location_data["latitude"],
+            "longitude": location_data["longitude"],
             "media_files": processed_media
         }
         
