@@ -136,7 +136,7 @@ const Home = () => {
                 data-testid="legal-help-btn"
               >
                 <Scale className="mr-2 h-5 w-5" />
-                Get Legal Help Now
+                {t('home.getLegalHelp')}
               </Button>
             </Link>
           </div>
