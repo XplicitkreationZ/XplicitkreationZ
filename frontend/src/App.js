@@ -62,28 +62,31 @@ const Home = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Shield className="h-8 w-8 text-blue-400" />
-              <h1 className="text-2xl font-bold text-white">Shield Patrol</h1>
+              <h1 className="text-2xl font-bold text-white">{t('home.title')}</h1>
             </div>
-            <nav className="flex space-x-6">
-              <Link to="/" className="text-white/80 hover:text-white transition-colors">
-                Home
-              </Link>
-              <Link to="/report" className="text-white/80 hover:text-white transition-colors">
-                Report
-              </Link>
-              <Link to="/map" className="text-white/80 hover:text-white transition-colors">
-                Map
-              </Link>
-              <Link to="/alerts" className="text-white/80 hover:text-white transition-colors">
-                Alerts
-              </Link>
-              <Link to="/legal-help" className="text-white/80 hover:text-white transition-colors">
-                Legal Help
-              </Link>
-              <Link to="/donate" className="text-white/80 hover:text-white transition-colors">
-                Donate
-              </Link>
-            </nav>
+            <div className="flex items-center space-x-6">
+              <nav className="hidden lg:flex space-x-6">
+                <Link to="/" className="text-white/80 hover:text-white transition-colors">
+                  {t('nav.home')}
+                </Link>
+                <Link to="/report" className="text-white/80 hover:text-white transition-colors">
+                  {t('nav.report')}
+                </Link>
+                <Link to="/map" className="text-white/80 hover:text-white transition-colors">
+                  {t('nav.map')}
+                </Link>
+                <Link to="/alerts" className="text-white/80 hover:text-white transition-colors">
+                  {t('nav.alerts')}
+                </Link>
+                <Link to="/legal-help" className="text-white/80 hover:text-white transition-colors">
+                  {t('nav.legalHelp')}
+                </Link>
+                <Link to="/donate" className="text-white/80 hover:text-white transition-colors">
+                  {t('nav.donate')}
+                </Link>
+              </nav>
+              <LanguageSelector />
+            </div>
           </div>
         </div>
       </header>
