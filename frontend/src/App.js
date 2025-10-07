@@ -22,6 +22,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const Home = () => {
+  const { t } = useTranslation();
   const [stats, setStats] = useState({
     total_reports: 0,
     reports_today: 0,
