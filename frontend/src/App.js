@@ -108,7 +108,7 @@ const Home = () => {
                 data-testid="submit-report-btn"
               >
                 <Plus className="mr-2 h-5 w-5" />
-                Submit Report
+                {t('home.submitReport')}
               </Button>
             </Link>
             <Link to="/map">
