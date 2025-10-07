@@ -119,7 +119,7 @@ const Home = () => {
                 data-testid="view-map-btn"
               >
                 <MapPin className="mr-2 h-5 w-5" />
-                View Map
+                {t('home.viewMap')}
               </Button>
             </Link>
           </div>
