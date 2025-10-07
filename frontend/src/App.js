@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import axios from 'axios';
 import './App.css';
+import './i18n/i18n';
 import { MapPin, AlertTriangle, Shield, Plus, Eye, BarChart, Heart, Scale } from 'lucide-react';
 import { Button } from './components/ui/button';
 import { Card, CardHeader, CardContent, CardTitle } from './components/ui/card';
