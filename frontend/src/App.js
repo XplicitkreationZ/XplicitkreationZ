@@ -127,7 +127,7 @@ const Home = () => {
           {/* Emergency Legal Help */}
           <div className="mt-8 text-center">
             <p className="text-red-300 text-sm mb-4 font-semibold">
-              🚨 Detained by ICE? Need immediate legal help?
+              {t('home.emergencyHelp')}
             </p>
             <Link to="/legal-help">
               <Button 
