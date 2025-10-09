@@ -461,10 +461,20 @@ const EmergencyButton = () => {
                         <Label className="text-white/80 text-sm">Phone Number</Label>
                         <Input
                           value={contact.phone}
-                          onChange={(e) => updateContact(contact.id, 'phone', e.target.value)}
+                          onChange={(e) => {
+                            const formatted = formatPhoneNumber(e.target.value);
+                            updateContact(contact.id, 'phone', formatted);
+                          }}
                           placeholder="+1 (555) 123-4567"
-                          className="bg-white/10 border-white/30 text-white"
+                          className={`bg-white/10 border-white/30 text-white ${
+                            contact.phone && !validatePhoneNumber(contact.phone) 
+                              ? 'border-red-500/50 focus:ring-red-500/50' 
+                              : ''
+                          }`}
                         />
+                        {contact.phone && !validatePhoneNumber(contact.phone) && (
+                          <p className="text-red-400 text-xs mt-1">Please enter a valid phone number</p>
+                        )}
                       </div>
                       <div>
                         <Label className="text-white/80 text-sm">Email (Optional)</Label>
