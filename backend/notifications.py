@@ -158,5 +158,4 @@ class NotificationService:
         """Check if SMS service is properly configured"""
         return self.twilio_client is not None and self.twilio_phone_number is not None
 
-# Create global instance
-notification_service = NotificationService()
+# NotificationService class is ready for instantiation after environment variables are loaded
