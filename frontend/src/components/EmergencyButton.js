@@ -512,10 +512,10 @@ const EmergencyButton = () => {
               <Button
                 onClick={() => setShowSetup(false)}
                 className="bg-orange-600 hover:bg-orange-700 text-white"
-                disabled={emergencyContacts.length === 0 || emergencyContacts.some(c => !c.name || !c.phone)}
+                disabled={emergencyContacts.length === 0 || emergencyContacts.some(c => !isContactValid(c))}
               >
                 <Check className="mr-2 h-4 w-4" />
-                Save Contacts
+                Save Contacts ({emergencyContacts.filter(isContactValid).length}/{emergencyContacts.length})
               </Button>
             </div>
 
