@@ -140,7 +140,7 @@ const EmergencyTracker = () => {
             </h3>
             
             {emergencyAlerts.map((alert) => (
-              <Card key={alert.sessionId} className="bg-red-900/30 border-red-700/50 backdrop-blur-md">
+              <Card key={alert.session_id} className="bg-red-900/30 border-red-700/50 backdrop-blur-md">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-red-400 flex items-center">
@@ -160,7 +160,7 @@ const EmergencyTracker = () => {
                     </AlertDescription>
                   </Alert>
 
-                  {alert.location ? (
+                  {alert.current_location ? (
                     <div className="bg-red-800/20 p-4 rounded-lg border border-red-600/30">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center space-x-2">
@@ -171,7 +171,7 @@ const EmergencyTracker = () => {
                           <Button
                             size="sm"
                             className="bg-green-600 hover:bg-green-700 text-white"
-                            onClick={() => window.open(getGoogleMapsLink(alert.location), '_blank')}
+                            onClick={() => window.open(getGoogleMapsLink(alert.current_location), '_blank')}
                           >
                             <ExternalLink className="mr-1 h-3 w-3" />
                             Google Maps
@@ -180,7 +180,7 @@ const EmergencyTracker = () => {
                             size="sm"
                             variant="outline"
                             className="border-white/30 text-white hover:bg-white/10"
-                            onClick={() => window.open(getAppleMapsLink(alert.location), '_blank')}
+                            onClick={() => window.open(getAppleMapsLink(alert.current_location), '_blank')}
                           >
                             <ExternalLink className="mr-1 h-3 w-3" />
                             Apple Maps
@@ -192,22 +192,53 @@ const EmergencyTracker = () => {
                         <div>
                           <span className="text-red-300 font-medium">Coordinates:</span>
                           <p className="text-red-200 font-mono">
-                            {alert.location.latitude.toFixed(6)}, {alert.location.longitude.toFixed(6)}
+                            {alert.current_location.latitude.toFixed(6)}, {alert.current_location.longitude.toFixed(6)}
                           </p>
                         </div>
                         <div>
                           <span className="text-red-300 font-medium">Accuracy:</span>
-                          <p className="text-red-200">±{Math.round(alert.location.accuracy || 0)} meters</p>
+                          <p className="text-red-200">±{Math.round(alert.current_location.accuracy || 0)} meters</p>
                         </div>
                         <div>
                           <span className="text-red-300 font-medium">Time Reported:</span>
                           <p className="text-red-200">{new Date(alert.timestamp).toLocaleString()}</p>
                         </div>
                         <div>
+                          <span className="text-red-300 font-medium">Last Update:</span>
+                          <p className="text-red-200">{new Date(alert.current_location.timestamp).toLocaleString()}</p>
+                        </div>
+                        <div>
                           <span className="text-red-300 font-medium">Alert ID:</span>
-                          <p className="text-red-200 font-mono">{alert.sessionId.toString().slice(-8)}</p>
+                          <p className="text-red-200 font-mono">{alert.session_id.slice(-8)}</p>
+                        </div>
+                        <div>
+                          <span className="text-red-300 font-medium">Status:</span>
+                          <Badge className={`${
+                            alert.status === 'active' 
+                              ? 'bg-red-600/20 text-red-400 border-red-600/30' 
+                              : 'bg-gray-600/20 text-gray-400 border-gray-600/30'
+                          }`}>
+                            {alert.status.toUpperCase()}
+                          </Badge>
                         </div>
                       </div>
+
+                      {/* Location History */}
+                      {alert.location_history && alert.location_history.length > 1 && (
+                        <div className="mt-4 pt-4 border-t border-red-600/30">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <Clock className="h-4 w-4 text-red-400" />
+                            <span className="text-red-300 font-medium">Location Updates ({alert.location_history.length}):</span>
+                          </div>
+                          <div className="max-h-20 overflow-y-auto space-y-1">
+                            {alert.location_history.slice(-3).reverse().map((location, index) => (
+                              <div key={index} className="text-red-200 text-xs font-mono">
+                                {new Date(location.timestamp).toLocaleTimeString()}: {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="bg-yellow-800/20 p-4 rounded-lg border border-yellow-600/30">
@@ -222,14 +253,14 @@ const EmergencyTracker = () => {
                   )}
 
                   {/* Emergency Contacts Information */}
-                  {alert.contacts && alert.contacts.length > 0 && (
+                  {alert.emergency_contacts && alert.emergency_contacts.length > 0 && (
                     <div className="bg-blue-800/20 p-4 rounded-lg border border-blue-600/30">
                       <div className="flex items-center space-x-2 mb-2">
                         <Phone className="h-4 w-4 text-blue-400" />
                         <span className="text-blue-300 font-medium">Emergency Contacts Notified:</span>
                       </div>
                       <div className="grid md:grid-cols-2 gap-2">
-                        {alert.contacts.map((contact, index) => (
+                        {alert.emergency_contacts.map((contact, index) => (
                           <div key={index} className="text-blue-200 text-sm">
                             <span className="font-medium">{contact.name}</span>
                             {contact.relationship && <span className="text-blue-300"> ({contact.relationship})</span>}
