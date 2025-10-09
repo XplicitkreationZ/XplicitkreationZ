@@ -535,6 +535,27 @@ async def create_emergency_alert(alert_create: EmergencyAlertCreate):
         
         if result.inserted_id:
             logging.info(f"Emergency alert created: {alert.session_id}")
+            
+            # Send real SMS notifications to emergency contacts
+            try:
+                notification_results = await notification_service.send_emergency_notifications(
+                    alert.emergency_contacts,
+                    alert.message,
+                    alert.current_location.dict() if alert.current_location else None
+                )
+                
+                logging.info(f"Emergency notifications sent: {notification_results['sms_sent']} SMS successful, {notification_results['sms_failed']} failed")
+                
+                # Store notification results in the alert for tracking
+                await db.emergency_alerts.update_one(
+                    {"session_id": alert.session_id},
+                    {"$set": {"notification_results": notification_results}}
+                )
+                
+            except Exception as notification_error:
+                logging.error(f"Failed to send emergency notifications: {notification_error}")
+                # Don't fail the alert creation if notifications fail
+            
             return alert
         else:
             raise HTTPException(status_code=500, detail="Failed to create emergency alert")
