@@ -249,6 +249,39 @@ const EmergencyButton = () => {
     return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const formatPhoneNumber = (phone) => {
+    // Remove all non-digit characters
+    const cleaned = phone.replace(/\D/g, '');
+    
+    // Format as (XXX) XXX-XXXX for US numbers
+    if (cleaned.length >= 10) {
+      const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
+      if (match) {
+        return `(${match[1]}) ${match[2]}-${match[3]}`;
+      }
+    }
+    
+    return phone;
+  };
+
+  const validatePhoneNumber = (phone) => {
+    const cleaned = phone.replace(/\D/g, '');
+    return cleaned.length >= 10;
+  };
+
+  const validateEmail = (email) => {
+    if (!email) return true; // Email is optional
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const isContactValid = (contact) => {
+    return contact.name.trim() && 
+           validatePhoneNumber(contact.phone) && 
+           validateEmail(contact.email) &&
+           contact.relationship.trim();
+  };
+
   if (isActive && emergencySession) {
     return (
       <Card className="bg-red-900/30 border-red-700/50 backdrop-blur-md animate-pulse">
