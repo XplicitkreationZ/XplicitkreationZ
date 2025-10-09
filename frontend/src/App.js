@@ -229,6 +229,13 @@ const Home = () => {
         </div>
       </section>
 
+      {/* Emergency Safety System */}
+      <section className="py-12 px-6">
+        <div className="max-w-4xl mx-auto">
+          <EmergencyButton />
+        </div>
+      </section>
+
       {/* Safety Notice */}
       <section className="py-12 px-6">
         <div className="max-w-4xl mx-auto">
