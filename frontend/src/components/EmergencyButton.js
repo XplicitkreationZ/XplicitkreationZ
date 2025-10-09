@@ -482,8 +482,16 @@ const EmergencyButton = () => {
                           value={contact.email}
                           onChange={(e) => updateContact(contact.id, 'email', e.target.value)}
                           placeholder="email@example.com"
-                          className="bg-white/10 border-white/30 text-white"
+                          type="email"
+                          className={`bg-white/10 border-white/30 text-white ${
+                            contact.email && !validateEmail(contact.email) 
+                              ? 'border-red-500/50 focus:ring-red-500/50' 
+                              : ''
+                          }`}
                         />
+                        {contact.email && !validateEmail(contact.email) && (
+                          <p className="text-red-400 text-xs mt-1">Please enter a valid email address</p>
+                        )}
                       </div>
                     </div>
                   </CardContent>
