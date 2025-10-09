@@ -23,21 +23,20 @@ const EmergencyTracker = () => {
     return () => clearInterval(interval);
   }, []);
 
-  const loadEmergencyAlerts = () => {
+  const loadEmergencyAlerts = async () => {
     setRefreshing(true);
     try {
-      const alerts = JSON.parse(localStorage.getItem('emergencyAlerts') || '[]');
-      // Filter alerts from last 24 hours
-      const now = new Date();
-      const last24Hours = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const response = await axios.get(`${API}/emergency/alerts`);
+      const alerts = response.data || [];
       
-      const recentAlerts = alerts
-        .filter(alert => new Date(alert.timestamp) >= last24Hours)
-        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-        
-      setEmergencyAlerts(recentAlerts);
+      // Sort by timestamp (most recent first)
+      const sortedAlerts = alerts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      
+      setEmergencyAlerts(sortedAlerts);
     } catch (error) {
       console.error('Error loading emergency alerts:', error);
+      // Fallback to empty array if API fails
+      setEmergencyAlerts([]);
     }
     setTimeout(() => setRefreshing(false), 1000);
   };
