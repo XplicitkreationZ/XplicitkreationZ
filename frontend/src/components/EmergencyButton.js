@@ -25,6 +25,7 @@ const EmergencyButton = () => {
   const [currentLocation, setCurrentLocation] = useState(null);
   const [emergencySession, setEmergencySession] = useState(null);
   const [timeRemaining, setTimeRemaining] = useState(null);
+  const [notificationStatus, setNotificationStatus] = useState(null);
 
   // Load emergency contacts from localStorage on component mount
   useEffect(() => {
