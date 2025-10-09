@@ -90,8 +90,14 @@ class NotificationService:
         }
         
         for contact in emergency_contacts:
-            contact_name = contact.get('name', 'Unknown')
-            phone = contact.get('phone')
+            # Handle both dict and Pydantic model objects
+            if hasattr(contact, 'dict'):
+                contact_dict = contact.dict()
+            else:
+                contact_dict = contact
+                
+            contact_name = contact_dict.get('name', 'Unknown')
+            phone = contact_dict.get('phone')
             
             if phone:
                 # Clean phone number (remove formatting)
