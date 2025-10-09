@@ -15,6 +15,8 @@ import ReportsList from './components/ReportsList';
 import AlertsDashboard from './components/AlertsDashboard';
 import DonationPage from './components/DonationPage';
 import LegalHelpPage from './components/LegalHelpPage';
+import EmergencyButton from './components/EmergencyButton';
+import EmergencyTracker from './components/EmergencyTracker';
 import LanguageSelector from './components/LanguageSelector';
 import { Toaster } from './components/ui/toaster';
 
