@@ -33,7 +33,19 @@ const EmergencyButton = () => {
     if (savedContacts) {
       setEmergencyContacts(JSON.parse(savedContacts));
     }
+    
+    // Check notification service status
+    checkNotificationStatus();
   }, []);
+
+  const checkNotificationStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/emergency/notification-status`);
+      setNotificationStatus(response.data);
+    } catch (error) {
+      console.error('Failed to check notification status:', error);
+    }
+  };
 
   // Handle emergency session countdown
   useEffect(() => {
