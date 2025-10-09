@@ -80,6 +80,9 @@ const Home = () => {
                 <Link to="/alerts" className="text-white/80 hover:text-white transition-colors">
                   {t('nav.alerts')}
                 </Link>
+                <Link to="/emergency-tracker" className="text-white/80 hover:text-white transition-colors">
+                  Emergency
+                </Link>
                 <Link to="/legal-help" className="text-white/80 hover:text-white transition-colors">
                   {t('nav.legalHelp')}
                 </Link>
