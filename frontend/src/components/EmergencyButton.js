@@ -112,27 +112,81 @@ const EmergencyButton = () => {
   };
 
   const sendEmergencyAlerts = async (location) => {
-    const emergencyData = {
-      type: 'ice_detention_alert',
-      timestamp: new Date().toISOString(),
-      location: location,
-      message: 'EMERGENCY: This person may have been detained by ICE. Please check on them immediately.',
-      contacts: emergencyContacts,
-      sessionId: Date.now()
-    };
-
     try {
-      // In a real implementation, this would send SMS/email alerts
-      // For now, we'll store it locally and show it in the app
-      const alerts = JSON.parse(localStorage.getItem('emergencyAlerts') || '[]');
-      alerts.push(emergencyData);
-      localStorage.setItem('emergencyAlerts', JSON.stringify(alerts));
+      const emergencyData = {
+        emergency_contacts: emergencyContacts,
+        current_location: location ? {
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy: location.accuracy,
+          timestamp: new Date().toISOString()
+        } : null,
+        auto_end_minutes: 60,
+        is_public: true
+      };
+
+      const response = await axios.post(`${API}/emergency/alerts`, emergencyData);
       
-      // Simulate sending notifications (in real app, this would use SMS/email service)
-      console.log('Emergency Alert Sent:', emergencyData);
+      if (response.data) {
+        setEmergencySession(response.data);
+        
+        // Start location updates every 2 minutes
+        const locationInterval = setInterval(() => {
+          updateEmergencyLocation(response.data.session_id);
+        }, 120000); // 2 minutes
+        
+        // Store interval ID to clear it later
+        setEmergencySession(prev => ({...prev, locationInterval}));
+        
+        console.log('Emergency Alert Created:', response.data);
+      }
       
     } catch (error) {
       console.error('Error sending emergency alerts:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to send emergency alert. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const updateEmergencyLocation = (sessionId) => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const locationUpdate = {
+              current_location: {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                accuracy: position.coords.accuracy,
+                timestamp: new Date().toISOString()
+              }
+            };
+
+            await axios.put(`${API}/emergency/alerts/${sessionId}`, locationUpdate);
+            
+            setCurrentLocation({
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+              accuracy: position.coords.accuracy,
+              timestamp: new Date().toISOString()
+            });
+            
+          } catch (error) {
+            console.error('Error updating location:', error);
+          }
+        },
+        (error) => {
+          console.error('Error getting location update:', error);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000 // 1 minute
+        }
+      );
     }
   };
 
