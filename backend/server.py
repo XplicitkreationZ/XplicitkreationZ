@@ -126,6 +126,60 @@ class ReportStats(BaseModel):
     most_common_activity: str
     recent_reports: List[ICEReport]
 
+# Emergency Alert Models
+class EmergencyContact(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    phone: str
+    email: Optional[str] = None
+    relationship: str
+
+class EmergencyLocation(BaseModel):
+    latitude: float
+    longitude: float
+    accuracy: Optional[float] = None
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class EmergencyAlert(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    session_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    alert_type: str = "ice_detention_alert"
+    
+    # Location data
+    current_location: Optional[EmergencyLocation] = None
+    location_history: List[EmergencyLocation] = Field(default_factory=list)
+    
+    # Contact information
+    emergency_contacts: List[EmergencyContact]
+    
+    # Alert details
+    message: str = "EMERGENCY: This person may have been detained by ICE. Please check on them immediately."
+    status: str = "active"  # active, ended, expired
+    
+    # Session management
+    expires_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc).replace(hour=datetime.now().hour + 1))
+    auto_end_minutes: int = 60  # Default 1 hour
+    
+    # Privacy settings
+    is_public: bool = True  # Whether alert appears on tracker page
+
+class EmergencyAlertCreate(BaseModel):
+    emergency_contacts: List[EmergencyContact]
+    current_location: Optional[EmergencyLocation] = None
+    message: Optional[str] = None
+    auto_end_minutes: int = 60
+    is_public: bool = True
+
+class EmergencyAlertUpdate(BaseModel):
+    current_location: Optional[EmergencyLocation] = None
+    status: Optional[str] = None
+
+class EmergencyStats(BaseModel):
+    active_alerts: int
+    total_alerts_today: int
+    expired_alerts_today: int
+
 # Geocoding service
 geolocator = Nominatim(user_agent="ice-enforcement-tracker")
 
