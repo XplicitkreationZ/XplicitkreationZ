@@ -190,7 +190,22 @@ const EmergencyButton = () => {
     }
   };
 
-  const handleEndEmergency = () => {
+  const handleEndEmergency = async () => {
+    if (emergencySession && emergencySession.session_id) {
+      try {
+        await axios.delete(`${API}/emergency/alerts/${emergencySession.session_id}`);
+        
+        // Clear location update interval
+        if (emergencySession.locationInterval) {
+          clearInterval(emergencySession.locationInterval);
+        }
+        
+      } catch (error) {
+        console.error('Error ending emergency alert:', error);
+        // Continue with local cleanup even if API call fails
+      }
+    }
+    
     setIsActive(false);
     setEmergencySession(null);
     setCurrentLocation(null);
