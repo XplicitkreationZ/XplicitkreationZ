@@ -491,6 +491,245 @@ async def delete_report(report_id: str):
         logging.error(f"Error deleting report: {e}")
         raise HTTPException(status_code=500, detail="Failed to delete report")
 
+# Emergency Alert API Endpoints
+
+@api_router.post("/emergency/alerts", response_model=EmergencyAlert)
+async def create_emergency_alert(alert_create: EmergencyAlertCreate):
+    """Activate an emergency alert with location sharing"""
+    try:
+        # Create expiration timestamp based on auto_end_minutes
+        expires_at = datetime.now(timezone.utc) + timedelta(minutes=alert_create.auto_end_minutes)
+        
+        # Create emergency alert object
+        alert = EmergencyAlert(
+            emergency_contacts=alert_create.emergency_contacts,
+            current_location=alert_create.current_location,
+            message=alert_create.message or "EMERGENCY: This person may have been detained by ICE. Please check on them immediately.",
+            expires_at=expires_at,
+            auto_end_minutes=alert_create.auto_end_minutes,
+            is_public=alert_create.is_public
+        )
+        
+        # Add initial location to history if provided
+        if alert_create.current_location:
+            alert.location_history = [alert_create.current_location]
+        
+        # Prepare for MongoDB storage
+        mongo_data = prepare_for_mongo(alert.dict())
+        
+        # Convert datetime fields to ISO format for MongoDB
+        if isinstance(mongo_data.get('expires_at'), datetime):
+            mongo_data['expires_at'] = mongo_data['expires_at'].isoformat()
+        
+        # Convert location timestamps
+        if mongo_data.get('current_location') and mongo_data['current_location'].get('timestamp'):
+            if isinstance(mongo_data['current_location']['timestamp'], datetime):
+                mongo_data['current_location']['timestamp'] = mongo_data['current_location']['timestamp'].isoformat()
+        
+        for location in mongo_data.get('location_history', []):
+            if location.get('timestamp') and isinstance(location['timestamp'], datetime):
+                location['timestamp'] = location['timestamp'].isoformat()
+        
+        result = await db.emergency_alerts.insert_one(mongo_data)
+        
+        if result.inserted_id:
+            logging.info(f"Emergency alert created: {alert.session_id}")
+            return alert
+        else:
+            raise HTTPException(status_code=500, detail="Failed to create emergency alert")
+            
+    except Exception as e:
+        logging.error(f"Error creating emergency alert: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to create emergency alert: {str(e)}")
+
+@api_router.get("/emergency/alerts", response_model=List[EmergencyAlert])
+async def get_active_emergency_alerts():
+    """Get all active emergency alerts"""
+    try:
+        current_time = datetime.now(timezone.utc).isoformat()
+        
+        # Find active alerts that haven't expired
+        alerts = await db.emergency_alerts.find({
+            "status": "active",
+            "expires_at": {"$gt": current_time},
+            "is_public": True
+        }).sort("timestamp", -1).to_list(100)
+        
+        parsed_alerts = []
+        for alert in alerts:
+            # Parse datetime fields
+            if alert.get('timestamp'):
+                alert['timestamp'] = datetime.fromisoformat(alert['timestamp'].replace('Z', '+00:00'))
+            if alert.get('expires_at'):
+                alert['expires_at'] = datetime.fromisoformat(alert['expires_at'].replace('Z', '+00:00'))
+            
+            # Parse location timestamps
+            if alert.get('current_location') and alert['current_location'].get('timestamp'):
+                alert['current_location']['timestamp'] = datetime.fromisoformat(
+                    alert['current_location']['timestamp'].replace('Z', '+00:00')
+                )
+            
+            for location in alert.get('location_history', []):
+                if location.get('timestamp'):
+                    location['timestamp'] = datetime.fromisoformat(location['timestamp'].replace('Z', '+00:00'))
+            
+            parsed_alerts.append(EmergencyAlert(**alert))
+        
+        return parsed_alerts
+        
+    except Exception as e:
+        logging.error(f"Error fetching active emergency alerts: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch emergency alerts")
+
+@api_router.get("/emergency/alerts/{session_id}", response_model=EmergencyAlert)
+async def get_emergency_alert(session_id: str):
+    """Get a specific emergency alert by session ID"""
+    try:
+        alert = await db.emergency_alerts.find_one({"session_id": session_id})
+        
+        if not alert:
+            raise HTTPException(status_code=404, detail="Emergency alert not found")
+        
+        # Parse datetime fields
+        if alert.get('timestamp'):
+            alert['timestamp'] = datetime.fromisoformat(alert['timestamp'].replace('Z', '+00:00'))
+        if alert.get('expires_at'):
+            alert['expires_at'] = datetime.fromisoformat(alert['expires_at'].replace('Z', '+00:00'))
+        
+        # Parse location timestamps
+        if alert.get('current_location') and alert['current_location'].get('timestamp'):
+            alert['current_location']['timestamp'] = datetime.fromisoformat(
+                alert['current_location']['timestamp'].replace('Z', '+00:00')
+            )
+        
+        for location in alert.get('location_history', []):
+            if location.get('timestamp'):
+                location['timestamp'] = datetime.fromisoformat(location['timestamp'].replace('Z', '+00:00'))
+        
+        return EmergencyAlert(**alert)
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error fetching emergency alert: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch emergency alert")
+
+@api_router.put("/emergency/alerts/{session_id}", response_model=EmergencyAlert)
+async def update_emergency_alert(session_id: str, alert_update: EmergencyAlertUpdate):
+    """Update an emergency alert (location update or status change)"""
+    try:
+        # Find existing alert
+        existing_alert = await db.emergency_alerts.find_one({"session_id": session_id})
+        
+        if not existing_alert:
+            raise HTTPException(status_code=404, detail="Emergency alert not found")
+        
+        # Check if alert has expired
+        current_time = datetime.now(timezone.utc)
+        expires_at = datetime.fromisoformat(existing_alert['expires_at'].replace('Z', '+00:00'))
+        
+        if current_time > expires_at and alert_update.status != "ended":
+            # Auto-expire the alert
+            await db.emergency_alerts.update_one(
+                {"session_id": session_id},
+                {"$set": {"status": "expired"}}
+            )
+            raise HTTPException(status_code=400, detail="Emergency alert has expired")
+        
+        # Prepare update data
+        update_data = {}
+        
+        if alert_update.current_location:
+            # Update current location
+            location_dict = alert_update.current_location.dict()
+            if isinstance(location_dict.get('timestamp'), datetime):
+                location_dict['timestamp'] = location_dict['timestamp'].isoformat()
+            
+            update_data["current_location"] = location_dict
+            
+            # Add to location history
+            update_data["$push"] = {"location_history": location_dict}
+        
+        if alert_update.status:
+            update_data["status"] = alert_update.status
+        
+        # Perform update
+        result = await db.emergency_alerts.update_one(
+            {"session_id": session_id},
+            {"$set": update_data} if "$push" not in update_data else {"$set": {k: v for k, v in update_data.items() if k != "$push"}, "$push": update_data["$push"]}
+        )
+        
+        if result.modified_count == 0:
+            raise HTTPException(status_code=404, detail="Emergency alert not found or no changes made")
+        
+        # Return updated alert
+        updated_alert = await get_emergency_alert(session_id)
+        return updated_alert
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error updating emergency alert: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update emergency alert")
+
+@api_router.delete("/emergency/alerts/{session_id}")
+async def end_emergency_alert(session_id: str):
+    """End an emergency alert"""
+    try:
+        result = await db.emergency_alerts.update_one(
+            {"session_id": session_id},
+            {"$set": {"status": "ended"}}
+        )
+        
+        if result.modified_count == 1:
+            logging.info(f"Emergency alert ended: {session_id}")
+            return {"message": "Emergency alert ended successfully", "session_id": session_id}
+        else:
+            raise HTTPException(status_code=404, detail="Emergency alert not found")
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Error ending emergency alert: {e}")
+        raise HTTPException(status_code=500, detail="Failed to end emergency alert")
+
+@api_router.get("/emergency/stats", response_model=EmergencyStats)
+async def get_emergency_stats():
+    """Get emergency alert statistics"""
+    try:
+        current_time = datetime.now(timezone.utc).isoformat()
+        today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+        
+        # Active alerts
+        active_alerts = await db.emergency_alerts.count_documents({
+            "status": "active",
+            "expires_at": {"$gt": current_time}
+        })
+        
+        # Total alerts today
+        total_alerts_today = await db.emergency_alerts.count_documents({
+            "timestamp": {"$gte": today_start}
+        })
+        
+        # Expired alerts today
+        expired_alerts_today = await db.emergency_alerts.count_documents({
+            "timestamp": {"$gte": today_start},
+            "$or": [
+                {"status": "expired"},
+                {"status": "ended"}
+            ]
+        })
+        
+        return EmergencyStats(
+            active_alerts=active_alerts,
+            total_alerts_today=total_alerts_today,
+            expired_alerts_today=expired_alerts_today
+        )
+        
+    except Exception as e:
+        logging.error(f"Error fetching emergency stats: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch emergency statistics")
+
 # Include the router in the main app
 app.include_router(api_router)
 
