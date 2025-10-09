@@ -752,6 +752,23 @@ async def get_emergency_stats():
         logging.error(f"Error fetching emergency stats: {e}")
         raise HTTPException(status_code=500, detail="Failed to fetch emergency statistics")
 
+@api_router.get("/emergency/notification-status")
+async def get_notification_status():
+    """Check the status of notification services"""
+    try:
+        sms_enabled = notification_service.is_sms_enabled()
+        
+        return {
+            "sms_enabled": sms_enabled,
+            "sms_service": "Twilio" if sms_enabled else "Not configured",
+            "email_enabled": False,  # For future email implementation
+            "email_service": "Not configured"
+        }
+        
+    except Exception as e:
+        logging.error(f"Error checking notification status: {e}")
+        raise HTTPException(status_code=500, detail="Failed to check notification status")
+
 # Include the router in the main app
 app.include_router(api_router)
 
