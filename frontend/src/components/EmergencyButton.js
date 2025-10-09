@@ -412,6 +412,14 @@ const EmergencyButton = () => {
             <p>🔒 Location data is encrypted and automatically deleted after 24 hours</p>
             <p>📱 Works even if your phone is taken (contacts are immediately notified)</p>
             <p>⚖️ Legal contacts will receive your last known location</p>
+            {notificationStatus && (
+              <div className="flex items-center space-x-2 mt-2">
+                <span className={`inline-block w-2 h-2 rounded-full ${notificationStatus.sms_enabled ? 'bg-green-400' : 'bg-red-400'}`}></span>
+                <p className={notificationStatus.sms_enabled ? 'text-green-300' : 'text-red-300'}>
+                  {notificationStatus.sms_enabled ? '📱 Real SMS notifications enabled' : '⚠️ SMS notifications not configured'}
+                </p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
