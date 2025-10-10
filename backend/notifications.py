@@ -104,7 +104,7 @@ class NotificationService:
         results = {
             'sms_sent': 0,
             'sms_failed': 0,
-            'email_sent': 0,  # For future email implementation
+            'email_sent': 0,
             'email_failed': 0,
             'contacts_notified': [],
             'failed_contacts': []
