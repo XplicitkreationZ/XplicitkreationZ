@@ -34,6 +34,22 @@ class NotificationService:
         except Exception as e:
             logger.error(f"Failed to initialize Twilio client: {e}")
     
+    def _initialize_sendgrid(self):
+        """Initialize SendGrid client with credentials from environment"""
+        try:
+            api_key = os.environ.get('SENDGRID_API_KEY')
+            sender_email = os.environ.get('SENDER_EMAIL')
+            
+            if api_key and sender_email:
+                self.sendgrid_client = SendGridAPIClient(api_key)
+                self.sender_email = sender_email
+                logger.info("SendGrid email service initialized successfully")
+            else:
+                logger.warning("SendGrid credentials not found in environment variables")
+                
+        except Exception as e:
+            logger.error(f"Failed to initialize SendGrid client: {e}")
+    
     async def send_emergency_sms(self, phone_number: str, message: str, location: Optional[dict] = None) -> bool:
         """Send emergency SMS notification"""
         if not self.twilio_client:
