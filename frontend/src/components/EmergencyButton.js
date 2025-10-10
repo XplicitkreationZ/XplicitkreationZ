@@ -413,11 +413,19 @@ const EmergencyButton = () => {
             <p>📱 Works even if your phone is taken (contacts are immediately notified)</p>
             <p>⚖️ Legal contacts will receive your last known location</p>
             {notificationStatus && (
-              <div className="flex items-center space-x-2 mt-2">
-                <span className={`inline-block w-2 h-2 rounded-full ${notificationStatus.sms_enabled ? 'bg-green-400' : 'bg-red-400'}`}></span>
-                <p className={notificationStatus.sms_enabled ? 'text-green-300' : 'text-red-300'}>
-                  {notificationStatus.sms_enabled ? '📱 Real SMS notifications enabled' : '⚠️ SMS notifications not configured'}
-                </p>
+              <div className="space-y-1 mt-2">
+                <div className="flex items-center space-x-2">
+                  <span className={`inline-block w-2 h-2 rounded-full ${notificationStatus.email_enabled ? 'bg-green-400' : 'bg-red-400'}`}></span>
+                  <p className={notificationStatus.email_enabled ? 'text-green-300' : 'text-red-300'}>
+                    {notificationStatus.email_enabled ? '📧 Real email notifications enabled' : '⚠️ Email notifications not configured'}
+                  </p>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className={`inline-block w-2 h-2 rounded-full ${notificationStatus.sms_enabled ? 'bg-green-400' : 'bg-red-400'}`}></span>
+                  <p className={notificationStatus.sms_enabled ? 'text-green-300' : 'text-red-300'}>
+                    {notificationStatus.sms_enabled ? '📱 SMS notifications available' : '⚠️ SMS notifications not configured'}
+                  </p>
+                </div>
               </div>
             )}
           </div>
