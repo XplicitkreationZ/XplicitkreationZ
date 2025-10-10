@@ -119,8 +119,33 @@ class NotificationService:
                 
             contact_name = contact_dict.get('name', 'Unknown')
             phone = contact_dict.get('phone')
+            email = contact_dict.get('email')
             
-            if phone:
+            # Try to send email notification (preferred method)
+            if email and self.is_email_enabled():
+                email_success = await self.send_emergency_email(email, contact_name, message, location)
+                
+                if email_success:
+                    results['email_sent'] += 1
+                    results['contacts_notified'].append({
+                        'name': contact_name,
+                        'email': email,
+                        'method': 'email',
+                        'status': 'sent'
+                    })
+                    logger.info(f"Emergency email sent to {contact_name} at {email}")
+                else:
+                    results['email_failed'] += 1
+                    results['failed_contacts'].append({
+                        'name': contact_name,
+                        'email': email,
+                        'method': 'email',
+                        'status': 'failed'
+                    })
+                    logger.error(f"Emergency email failed for {contact_name} at {email}")
+            
+            # Fallback to SMS if available and email failed/unavailable
+            elif phone and self.is_sms_enabled():
                 # Clean phone number (remove formatting)
                 cleaned_phone = self._clean_phone_number(phone)
                 
@@ -155,7 +180,7 @@ class NotificationService:
                     })
                     logger.error(f"Invalid phone number for {contact_name}: {phone}")
             else:
-                logger.warning(f"No phone number provided for contact {contact_name}")
+                logger.warning(f"No valid contact method for {contact_name} (email: {email}, phone: {phone})")
         
         logger.info(f"Emergency notifications summary: {results['sms_sent']} SMS sent, {results['sms_failed']} failed")
         return results
