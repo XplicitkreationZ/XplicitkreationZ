@@ -181,8 +181,130 @@ class NotificationService:
         
         return None
     
+    async def send_emergency_email(self, email_address: str, contact_name: str, message: str, location: Optional[dict] = None) -> bool:
+        """Send emergency email notification"""
+        if not self.sendgrid_client:
+            logger.error("SendGrid client not initialized - email notification failed")
+            return False
+        
+        try:
+            # Format the emergency email
+            subject, html_content = self._format_emergency_email(contact_name, message, location)
+            
+            # Create email message
+            mail = Mail(
+                from_email=self.sender_email,
+                to_emails=email_address,
+                subject=subject,
+                html_content=html_content
+            )
+            
+            # Send email via SendGrid
+            response = self.sendgrid_client.send(mail)
+            
+            if response.status_code == 202:
+                logger.info(f"Emergency email sent successfully to {email_address}")
+                return True
+            else:
+                logger.error(f"Failed to send email to {email_address}. Status: {response.status_code}")
+                return False
+                
+        except Exception as e:
+            logger.error(f"Failed to send email to {email_address}: {e}")
+            return False
+    
+    def _format_emergency_email(self, contact_name: str, message: str, location: Optional[dict] = None) -> tuple:
+        """Format the emergency email with location information"""
+        subject = "🚨 EMERGENCY ALERT - Immediate Action Required"
+        
+        # Create HTML content
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                body {{ font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: #f4f4f4; }}
+                .container {{ max-width: 600px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }}
+                .header {{ background-color: #d32f2f; color: white; padding: 20px; text-align: center; border-radius: 5px; margin-bottom: 20px; }}
+                .alert-icon {{ font-size: 48px; margin-bottom: 10px; }}
+                .content {{ padding: 20px 0; }}
+                .location-box {{ background-color: #fff3e0; border-left: 5px solid #ff9800; padding: 15px; margin: 20px 0; }}
+                .maps-links {{ display: flex; gap: 10px; margin-top: 15px; }}
+                .maps-button {{ background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; }}
+                .footer {{ background-color: #f5f5f5; padding: 15px; margin-top: 20px; border-radius: 5px; font-size: 12px; color: #666; }}
+                .urgent {{ color: #d32f2f; font-weight: bold; font-size: 18px; }}
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <div class="alert-icon">🚨</div>
+                    <h1>EMERGENCY ALERT</h1>
+                    <p>Immediate Action Required</p>
+                </div>
+                
+                <div class="content">
+                    <p class="urgent">Dear {contact_name},</p>
+                    
+                    <p><strong>{message}</strong></p>
+                    
+                    <div class="location-box">
+                        <h3>📍 Location Information:</h3>
+        """
+        
+        if location:
+            maps_url = f"https://maps.google.com/?q={location['latitude']},{location['longitude']}"
+            apple_maps_url = f"http://maps.apple.com/?q={location['latitude']},{location['longitude']}"
+            
+            html_content += f"""
+                        <p><strong>Coordinates:</strong> {location['latitude']:.6f}, {location['longitude']:.6f}</p>
+                        <p><strong>Accuracy:</strong> ±{int(location.get('accuracy', 0))} meters</p>
+                        
+                        <div class="maps-links">
+                            <a href="{maps_url}" class="maps-button" target="_blank">📍 View on Google Maps</a>
+                            <a href="{apple_maps_url}" class="maps-button" target="_blank">🍎 View on Apple Maps</a>
+                        </div>
+            """
+        else:
+            html_content += """
+                        <p><strong>Location:</strong> Location information not available</p>
+            """
+        
+        html_content += f"""
+                    </div>
+                    
+                    <div style="background-color: #ffebee; border: 1px solid #f44336; padding: 15px; margin: 20px 0; border-radius: 5px;">
+                        <h3 style="color: #d32f2f; margin-top: 0;">⚠️ What to do:</h3>
+                        <ul>
+                            <li><strong>Check on this person immediately</strong></li>
+                            <li>Contact them via phone, text, or in person</li>
+                            <li>If you cannot reach them, consider contacting emergency services</li>
+                            <li>If they may have been detained, contact legal aid immediately</li>
+                        </ul>
+                    </div>
+                    
+                    <p><strong>Time of Alert:</strong> {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}</p>
+                </div>
+                
+                <div class="footer">
+                    <p><strong>This is an automated emergency alert from Shield Patrol.</strong></p>
+                    <p>This person has activated their emergency panic button. Please take immediate action to check on their safety.</p>
+                    <p>If this is a false alarm, please disregard this message.</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        """
+        
+        return subject, html_content
+    
     def is_sms_enabled(self) -> bool:
         """Check if SMS service is properly configured"""
         return self.twilio_client is not None and self.twilio_phone_number is not None
+    
+    def is_email_enabled(self) -> bool:
+        """Check if email service is properly configured"""
+        return self.sendgrid_client is not None and self.sender_email is not None
 
 # NotificationService class is ready for instantiation after environment variables are loaded
