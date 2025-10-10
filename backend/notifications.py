@@ -2,6 +2,8 @@ import os
 import logging
 from typing import List, Optional
 from twilio.rest import Client
+from sendgrid import SendGridAPIClient
+from sendgrid.helpers.mail import Mail
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
