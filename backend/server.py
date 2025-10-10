@@ -761,11 +761,13 @@ async def get_notification_status():
     try:
         sms_enabled = notification_service.is_sms_enabled()
         
+        email_enabled = notification_service.is_email_enabled()
+        
         return {
             "sms_enabled": sms_enabled,
             "sms_service": "Twilio" if sms_enabled else "Not configured",
-            "email_enabled": False,  # For future email implementation
-            "email_service": "Not configured"
+            "email_enabled": email_enabled,
+            "email_service": "SendGrid" if email_enabled else "Not configured"
         }
         
     except Exception as e:
