@@ -182,7 +182,7 @@ class NotificationService:
             else:
                 logger.warning(f"No valid contact method for {contact_name} (email: {email}, phone: {phone})")
         
-        logger.info(f"Emergency notifications summary: {results['sms_sent']} SMS sent, {results['sms_failed']} failed")
+        logger.info(f"Emergency notifications summary: {results['email_sent']} emails sent, {results['email_failed']} email failed, {results['sms_sent']} SMS sent, {results['sms_failed']} SMS failed")
         return results
     
     def _clean_phone_number(self, phone: str) -> Optional[str]:
