@@ -12,7 +12,10 @@ class NotificationService:
     def __init__(self):
         self.twilio_client = None
         self.twilio_phone_number = None
+        self.sendgrid_client = None
+        self.sender_email = None
         self._initialize_twilio()
+        self._initialize_sendgrid()
     
     def _initialize_twilio(self):
         """Initialize Twilio client with credentials from environment"""
