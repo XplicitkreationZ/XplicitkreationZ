@@ -289,10 +289,13 @@ const EmergencyButton = () => {
   };
 
   const isContactValid = (contact) => {
-    return contact.name.trim() && 
-           validatePhoneNumber(contact.phone) && 
-           validateEmail(contact.email) &&
-           contact.relationship.trim();
+    const hasName = contact.name.trim();
+    const hasRelationship = contact.relationship.trim();
+    const hasValidPhone = contact.phone && validatePhoneNumber(contact.phone);
+    const hasValidEmail = contact.email && validateEmail(contact.email);
+    
+    // Contact is valid if it has name + relationship + (valid phone OR valid email)
+    return hasName && hasRelationship && (hasValidPhone || hasValidEmail);
   };
 
   if (isActive && emergencySession) {
