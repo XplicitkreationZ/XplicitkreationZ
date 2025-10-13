@@ -134,7 +134,7 @@ class ReportStats(BaseModel):
 class EmergencyContact(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str
-    phone: str
+    phone: Optional[str] = None
     email: Optional[str] = None
     relationship: str
 
