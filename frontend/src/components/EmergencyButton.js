@@ -156,9 +156,24 @@ const EmergencyButton = () => {
       
     } catch (error) {
       console.error('Error sending emergency alerts:', error);
+      
+      // Show specific error message if available
+      let errorMessage = 'Failed to send emergency alert. Please try again.';
+      if (error.response?.data?.detail) {
+        if (Array.isArray(error.response.data.detail)) {
+          // Pydantic validation errors
+          const validationErrors = error.response.data.detail.map(err => 
+            `${err.loc.join('.')}: ${err.msg}`
+          ).join(', ');
+          errorMessage = `Validation error: ${validationErrors}`;
+        } else {
+          errorMessage = error.response.data.detail;
+        }
+      }
+      
       toast({
         title: 'Error',
-        description: 'Failed to send emergency alert. Please try again.',
+        description: errorMessage,
         variant: 'destructive',
       });
     }
