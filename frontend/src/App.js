@@ -112,14 +112,21 @@ function App() {
         ? { email: authForm.email, password: authForm.password }
         : authForm;
       
+      console.log('Attempting authentication...', { endpoint, payload: { ...payload, password: '[hidden]' } });
+      
       const res = await axios.post(`${API_URL}${endpoint}`, payload);
+      
+      console.log('Authentication successful!', { user: res.data.user });
+      
       setToken(res.data.token);
       localStorage.setItem('token', res.data.token);
       setUser(res.data.user);
       setShowAuth(false);
       setAuthForm({ username: '', email: '', password: '', selected_pet: 'bird' });
     } catch (error) {
-      alert(error.response?.data?.detail || 'Authentication failed');
+      console.error('Authentication error:', error);
+      const errorMessage = error.response?.data?.detail || error.message || 'Authentication failed. Please check your connection and try again.';
+      alert(errorMessage);
     } finally {
       setLoading(false);
     }
