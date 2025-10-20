@@ -1,0 +1,10 @@
+fastapi==0.115.12
+uvicorn==0.34.0
+motor==3.7.1
+pydantic==2.10.5
+python-dotenv==1.0.1
+python-multipart==0.0.20
+bcrypt==4.2.1
+PyJWT==2.10.1
+emergentintegrations==0.1.46
+python-jose[cryptography]==3.3.0
