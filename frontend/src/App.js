@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './App.css';
 
-const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
+const API_URL = process.env.REACT_APP_BACKEND_URL || '';
 
-console.log('WellnessPal App Started - Backend URL:', API_URL);
+console.log('WellnessPal App Started - Backend URL:', API_URL || '[Using relative paths]');
 
 // Pet options
 const PET_OPTIONS = [
