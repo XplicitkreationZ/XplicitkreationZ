@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import os
@@ -9,24 +9,24 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="/app/frontend/build/static"), name="static")
 
 # Serve other assets
-@app.get("/manifest.json")
+@app.api_route("/manifest.json", methods=["GET", "HEAD"])
 async def manifest():
     return FileResponse("/app/frontend/build/manifest.json")
 
-@app.get("/service-worker.js")
+@app.api_route("/service-worker.js", methods=["GET", "HEAD"])
 async def service_worker():
     return FileResponse("/app/frontend/build/service-worker.js")
 
-@app.get("/icon-{size}.png")
+@app.api_route("/icon-{size}.png", methods=["GET", "HEAD"])
 async def icons(size: str):
     return FileResponse(f"/app/frontend/build/icon-{size}.png")
 
-@app.get("/favicon.ico")
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"])
 async def favicon():
     return FileResponse("/app/frontend/build/favicon.ico", media_type="image/x-icon")
 
 # Serve index.html for all other routes (SPA)
-@app.get("/{full_path:path}")
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"])
 async def serve_spa(full_path: str):
     return FileResponse("/app/frontend/build/index.html")
 
